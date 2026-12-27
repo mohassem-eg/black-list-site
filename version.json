@@ -1,0 +1,16 @@
+{
+  "personal": {
+    "versionCode": 8,
+    "versionName": "1.7",
+    "mode": "external",
+    "url": "https://github.com/mohassem-eg/My-Black-List/releases/latest",
+    "note": "زر تحديث جديد، وأيقونة جديدة، وتنبيه بالتحديثات."
+  },
+  "public": {
+    "versionCode": 8,
+    "versionName": "1.7",
+    "mode": "download",
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.7.apk",
+    "note": "زر تحديث جديد، وأيقونة جديدة، وتنبيه بالتحديثات."
+  }
+}
