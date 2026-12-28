@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 8,
-    "versionName": "1.7",
+    "versionCode": 9,
+    "versionName": "1.8",
     "mode": "external",
     "url": "https://github.com/mohassem-eg/My-Black-List/releases/latest",
-    "note": "زر تحديث جديد، وأيقونة جديدة، وتنبيه بالتحديثات."
+    "note": "كارت «البيانات»: حفظ على Drive، تصدير CSV، نسخة من الموبايل، استرجاع، وشاشة النسخ على Drive. وأي خطأ بيظهر على الشاشة."
   },
   "public": {
-    "versionCode": 8,
-    "versionName": "1.7",
+    "versionCode": 9,
+    "versionName": "1.8",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.7.apk",
-    "note": "زر تحديث جديد، وأيقونة جديدة، وتنبيه بالتحديثات."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.8.apk",
+    "note": "كارت «البيانات»: حفظ على Drive، تصدير CSV، نسخة من الموبايل، استرجاع، وشاشة النسخ على Drive. وأي خطأ بيظهر على الشاشة."
   }
 }
