@@ -1,15 +1,15 @@
 {
   "personal": {
-    "versionCode": 17,
-    "versionName": "1.16",
+    "versionCode": 18,
+    "versionName": "1.17",
     "mode": "manual",
-    "note": "نسخة سحابية بين الأجهزة، وزر الحفظ اليدوي بقى يقولك اسم الملف اللي اتحفظ."
+    "note": "كل زرار حفظ بقى بيقولك اتحفظ إيه: نسخة الموبايل بعدد العناصر، وDrive باسم الملف، والتصدير باسم الملف."
   },
   "public": {
-    "versionCode": 17,
-    "versionName": "1.16",
+    "versionCode": 18,
+    "versionName": "1.17",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.16.apk",
-    "note": "نسخة سحابية بين الأجهزة، وزر الحفظ اليدوي بقى يقولك اسم الملف اللي اتحفظ."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.17.apk",
+    "note": "كل زرار حفظ بقى بيقولك اتحفظ إيه: نسخة الموبايل بعدد العناصر، وDrive باسم الملف، والتصدير باسم الملف."
   }
 }
