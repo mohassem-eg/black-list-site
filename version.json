@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 11,
-    "versionName": "1.10",
+    "versionCode": 12,
+    "versionName": "1.11",
     "mode": "external",
     "url": "https://github.com/mohassem-eg/My-Black-List/releases/latest",
-    "note": "سهم التحديث بقى فوق في الشريط، وكارت Drive والبيانات والنسخ اتنقلوا لتاب «الإعدادات» لوحده، وإصلاح خطأ 404 في Drive."
+    "note": "إصلاح نهائي لمشكلة 404 في Drive: أي ملف مش موجود بيتعامل كإنه خلص، والنسخة بتتحفظ من غير أي خطأ."
   },
   "public": {
-    "versionCode": 11,
-    "versionName": "1.10",
+    "versionCode": 12,
+    "versionName": "1.11",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.10.apk",
-    "note": "سهم التحديث بقى فوق في الشريط، وكارت Drive والبيانات والنسخ اتنقلوا لتاب «الإعدادات» لوحده، وإصلاح خطأ 404 في Drive."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.11.apk",
+    "note": "إصلاح نهائي لمشكلة 404 في Drive: أي ملف مش موجود بيتعامل كإنه خلص، والنسخة بتتحفظ من غير أي خطأ."
   }
 }
