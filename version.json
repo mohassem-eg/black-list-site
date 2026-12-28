@@ -1,15 +1,15 @@
 {
   "personal": {
-    "versionCode": 14,
-    "versionName": "1.13",
+    "versionCode": 15,
+    "versionName": "1.14",
     "mode": "manual",
-    "note": "شكل جديد بالكامل: هيدر متدرّج، سويتش أحمر/أخضر، مربعات تصنيف بأيقونات مطابقة، صف أرقام، كروت الدخول بصورك، وتبويب التقارير في الشريط السفلي."
+    "note": "الشكل الجديد، ونسخة الموبايل بقت تتحفظ تلقائي مع كل تعديل زي Drive، وأي تصدير بيفتحلك اختيار مكان الحفظ."
   },
   "public": {
-    "versionCode": 14,
-    "versionName": "1.13",
+    "versionCode": 15,
+    "versionName": "1.14",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.13.apk",
-    "note": "شكل جديد بالكامل: هيدر متدرّج، سويتش أحمر/أخضر، مربعات تصنيف بأيقونات مطابقة، صف أرقام، كروت الدخول بصورك، وتبويب التقارير في الشريط السفلي."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.14.apk",
+    "note": "الشكل الجديد، ونسخة الموبايل بقت تتحفظ تلقائي مع كل تعديل زي Drive، وأي تصدير بيفتحلك اختيار مكان الحفظ."
   }
 }
