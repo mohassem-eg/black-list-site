@@ -1,15 +1,15 @@
 {
   "personal": {
-    "versionCode": 16,
-    "versionName": "1.15",
+    "versionCode": 17,
+    "versionName": "1.16",
     "mode": "manual",
-    "note": "زر «إضافة جديدة» بقى مش بيغطي آخر كارت في القائمة، والشكل الجديد ونسخة الموبايل التلقائية والتصدير باختيار المكان كله موجود."
+    "note": "نسخة سحابية بين الأجهزة، وزر الحفظ اليدوي بقى يقولك اسم الملف اللي اتحفظ."
   },
   "public": {
-    "versionCode": 16,
-    "versionName": "1.15",
+    "versionCode": 17,
+    "versionName": "1.16",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.15.apk",
-    "note": "زر «إضافة جديدة» بقى مش بيغطي آخر كارت في القائمة، والشكل الجديد ونسخة الموبايل التلقائية والتصدير باختيار المكان كله موجود."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.16.apk",
+    "note": "نسخة سحابية بين الأجهزة، وزر الحفظ اليدوي بقى يقولك اسم الملف اللي اتحفظ."
   }
 }
