@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 50,
-    "versionName": "1.49",
+    "versionCode": 51,
+    "versionName": "1.50",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.49.apk",
-    "note": "نسخة 1.49: منتجات المحل بقت تبان جوه الكارت في القائمة نفسها (منتجات القائمة اللي إنت فيها بس)، والكارت بيقول كام أسود وكام أبيض، وتعليق المنتج بيتحفظ وبيبان، والقائمة الفاضية بتقول إنها فاضية. النسخة المنشورة مفيهاش أي بيانات — بياناتك على تليفونك زي ما هي."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.50.apk",
+    "note": "نسخة 1.50: شاشة المنتج بقت تفتح فوق صفحة المحل (كانت بتفتح وراها)، ومنتجات المحل بتظهر جوه الكارت في القائمة، والكارت بيقول كام أسود وكام أبيض، وتعليق المنتج بيتحفظ وبيبان. النسخة المنشورة مفيهاش أي بيانات."
   },
   "public": {
-    "versionCode": 50,
-    "versionName": "1.49",
+    "versionCode": 51,
+    "versionName": "1.50",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.49.apk",
-    "note": "نسخة 1.49: منتجات المحل بتظهر جوه الكارت في القائمة، والكارت بيقول كام أسود وكام أبيض، وتعليق المنتج بيتحفظ وبيبان، والقائمة الفاضية بتقول إنها فاضية."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.50.apk",
+    "note": "نسخة 1.50: شاشة المنتج بتفتح فوق صفحة المحل، ومنتجات المحل بتظهر جوه الكارت في القائمة، والكارت بيقول كام أسود وكام أبيض، وتعليق المنتج بيتحفظ وبيبان."
   }
 }
