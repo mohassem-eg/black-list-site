@@ -163,8 +163,21 @@
     return out;
   }
 
+  function ratingOf(x) {
+    if (!x) return null;
+    var v = x.rating;
+    if (v === undefined || v === null || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) && n >= 0 && n <= 10 ? Math.round(n) : null;
+  }
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+
   function entryHtml(e) {
-    var h = '<div class="entry"><div class="top"><span class="name">' + esc(e.name) + '</span>';
+    var rv = ratingOf(e);
+    var rchip = rv === null
+      ? '<span class="rchip unrated">بدون تقييم</span>'
+      : '<span class="rchip">★ ' + arNum(rv) + '/١٠</span>';
+    var h = '<div class="entry"><div class="top"><span class="name">' + esc(e.name) + '</span>' + rchip;
     if (e.location) h += '<span class="loc">📍 ' + esc(e.location) + '</span>';
     h += '</div>';
     if (e.reason) h += '<div class="reason">' + esc(e.reason) + '</div>';
