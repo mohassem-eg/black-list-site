@@ -8,7 +8,7 @@
   var STATE = 'pharma.web.state';
   var PREV = 'pharma.web.prev';
   var COPIES = 'pharma.web.copies';
-  var VERSION = '1.47 (52) web';
+  var VERSION = '1.48 (53) web';
 
   function read(key, fallback) {
     try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
@@ -97,7 +97,7 @@
     /* the web page is always the newest version: it reloads from the site */
     checkUpdate: function () {
       setTimeout(function () {
-        if (window.onUpdateInfo) window.onUpdateInfo(JSON.stringify({ ok: true, versionCode: 52, versionName: '1.47' }));
+        if (window.onUpdateInfo) window.onUpdateInfo(JSON.stringify({ ok: true, versionCode: 53, versionName: '1.48' }));
       }, 50);
     },
     downloadUpdate: function () { }

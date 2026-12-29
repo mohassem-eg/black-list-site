@@ -1,8 +1,8 @@
 {
-  "versionCode": 52,
-  "versionName": "1.47",
-  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.47.apk",
-  "fileName": "Pharma-Invitations-1.47.apk",
-  "sizeBytes": 2414589,
-  "notes": "تسجيل الدخول بجوجل بيفتح شاشة جوجل اللي جوه التطبيق نفسه (اختيار الحساب من Play services)، من غير متصفح ومن غير رجوع. ولو الجهاز مش قادر يفتحها، بيحاول في المتصفح لوحده. وأي فشل أو إلغاء بيظهر بالعربي."
+  "versionCode": 53,
+  "versionName": "1.48",
+  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.48.apk",
+  "fileName": "Pharma-Invitations-1.48.apk",
+  "sizeBytes": 2414725,
+  "notes": "تسجيل الدخول بجوجل بقى على نفس مشروع التطبيق (assem-apps) بنفس اسم الحزمة والبصمة، فالموافقة بقت تتقبل. ولو حصل أي خطأ بيظهر بالعربي."
 }
