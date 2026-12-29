@@ -188,9 +188,38 @@
     });
   }
 
+  /** Writes one document as a JSON blob - the shape the app's other rows use. */
+  function setDoc(collection, id, row, token) {
+    var body = JSON.stringify(toDoc(row));
+    return fetch(firestore(docPath(uidOfDoc(), collection, id)), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: body
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          var e = new Error('firestore_' + res.status + ': ' + String(t).slice(0, 160));
+          e.code = res.status;
+          throw e;
+        });
+      }
+      return true;
+    });
+  }
+
+  /* the user the current write belongs to, set by the caller before setDoc */
+  var currentUid = '';
+  function uidOfDoc() { return currentUid; }
+  function useUser(uid) { currentUid = uid || currentUid; return currentUid; }
+
   global.FB = {
     CFG: CFG,
     configured: configured,
+    setDoc: setDoc,
+    useUser: useUser,
+    listCollection: listCollection,
+    fromDoc: fromDoc,
+    idOf: idOf,
     signUp: signUp,
     signIn: signIn,
     refresh: refresh,

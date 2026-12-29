@@ -837,6 +837,7 @@
       case 'invitation': view.innerHTML = viewForm(r.arg); break;
       case 'companies': view.innerHTML = viewCompanies(); break;
       case 'products': view.innerHTML = viewProducts(); break;
+      case 'monthly': view.innerHTML = (window.Monthly ? window.Monthly.view() : ''); break;
       case 'search': view.innerHTML = viewSearch(); break;
       case 'company': view.innerHTML = viewCompany(decodeURIComponent(r.arg || '')); break;
       case 'dashboard': view.innerHTML = viewDashboard(); drawCharts(); break;
@@ -4100,6 +4101,26 @@
     var lastStamp = Date.parse(lastBackupStamp()) || 0;
     if (Date.now() - lastStamp > 6 * 60 * 60 * 1000) scheduleAutoBackup(20000);
   }
+  /* ---------------- the monthly honor list seam ----------------
+     The feature lives in monthly.js and asks for exactly these handles, so it
+     never reaches into the app's internals on its own. */
+  window.AppInternals = {
+    data: data,
+    save: function () { Store.save(); },
+    render: render,
+    ui: ui,
+    Core: Core,
+    bi: bi,
+    esc: esc,
+    monthLabel: monthLabel,
+    openModal: openModal,
+    closeModal: closeModal,
+    toast: toast,
+    showError: showError,
+    currentLang: currentLang,
+    syncState: syncState
+  };
+
   window.App = {
     state: function () { return S; },
     /* used by the tests to drive the automatic backup without waiting on its timer */

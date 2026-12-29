@@ -1046,6 +1046,10 @@
       future: d.future || [],
       companies: d.companies,
       pins: d.pins,
+      /* the monthly honor list travels with the copy: the master list and every
+         month he has, so a restore brings back closed months exactly as they were */
+      monthlyMaster: d.monthlyMaster || [],
+      monthly: d.monthly || [],
       companyOrder: d.companyOrder || []
     };
   }
@@ -1059,6 +1063,8 @@
     d.future = Array.isArray(payload.future) ? payload.future.map(normalizeFuture) : [];
     d.companies = Array.isArray(payload.companies) ? payload.companies.slice() : [];
     d.pins = Array.isArray(payload.pins) ? payload.pins.slice() : [];
+    if (Array.isArray(payload.monthlyMaster)) d.monthlyMaster = payload.monthlyMaster.slice();
+    if (Array.isArray(payload.monthly)) d.monthly = payload.monthly.slice();
     d.companyOrder = Array.isArray(payload.companyOrder)
       ? payload.companyOrder.map(str).filter(function (x) { return x && x.length > 0; })
       : [];
