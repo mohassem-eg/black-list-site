@@ -1,8 +1,8 @@
 {
-  "versionCode": 45,
-  "versionName": "1.44",
-  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.44.apk",
-  "fileName": "Pharma-Invitations-1.44.apk",
-  "sizeBytes": 2400454,
-  "notes": "لو الحساب محتاج تسجيل دخول تاني، التطبيق بيقوله بالعربي بدل رسالة خطأ. بياناتك على الموبايل زي ما هي."
+  "versionCode": 46,
+  "versionName": "1.45",
+  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.45.apk",
+  "fileName": "Pharma-Invitations-1.45.apk",
+  "sizeBytes": 2402238,
+  "notes": "تسجيل الدرايف بقى يفتح شاشة جوجل بنفسه ويكمّل النسخة لوحده، وكل فشل بيظهر بالعربي. والنسخة على الموبايل بقت تلقائية: بتتحفظ لوحدها مع كل تعديل، ومفيش زرار ليها."
 }
