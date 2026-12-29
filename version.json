@@ -1,15 +1,15 @@
 {
   "personal": {
-    "versionCode": 24,
-    "versionName": "1.23",
+    "versionCode": 25,
+    "versionName": "1.24",
     "mode": "manual",
-    "note": "قسم النسخ اتظبط: نسخة على الموبايل، نسخة في حسابك، وملف. ولو جوجل مش فتح شاشة السماح بالحفظ على Drive، التطبيق بيقولك بالعربي بدل ما يقف على شاشة بيضا."
+    "note": "نسخة الموبايل بقت تلقائية بالكامل من غير زرار، والرجوع بس هو الزرار. وقسم النسخ اتظبط: نسخة على الموبايل، نسخة في حسابك، وملف."
   },
   "public": {
-    "versionCode": 24,
-    "versionName": "1.23",
+    "versionCode": 25,
+    "versionName": "1.24",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.23.apk",
-    "note": "قسم النسخ اتظبط: نسخة على الموبايل، نسخة في حسابك، وملف. ولو جوجل مش فتح شاشة السماح بالحفظ على Drive، التطبيق بيقولك بالعربي بدل ما يقف على شاشة بيضا."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.24.apk",
+    "note": "نسخة الموبايل بقت تلقائية بالكامل من غير زرار، والرجوع بس هو الزرار. وقسم النسخ اتظبط: نسخة على الموبايل، نسخة في حسابك، وملف."
   }
 }
