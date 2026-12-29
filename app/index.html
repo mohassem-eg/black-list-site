@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>قائمتي السوداء — نسخة المتصفح</title>
+<style>
+  :root{--bg:#f5f7fa;--card:#fff;--line:#e3e8ef;--ink:#172b4d;--muted:#6b778c;--red:#c62828;--green:#1b7f4b;--accent:#172b4d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI",Tahoma,Arial,sans-serif}
+  a{color:#0b62d6}
+  header{background:var(--accent);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0;font-weight:700}
+  header .sub{font-size:13px;opacity:.8}
+  header .who{margin-inline-start:auto;display:none;align-items:center;gap:10px;font-size:14px}
+  header .who.on{display:flex}
+  header button{background:#fff2;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+  header button:hover{background:#fff3}
+  main{max-width:1060px;margin:0 auto;padding:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px}
+  .center{text-align:center;max-width:520px;margin:8vh auto}
+  .center h2{margin:0 0 6px;font-size:22px}
+  .center p{color:var(--muted);margin:8px 0 18px}
+  .btn{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#172b4d;border:1px solid #c9d3e0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+  .btn:hover{background:#f0f4fa}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .msg{font-size:14px;color:var(--muted);margin-top:14px;min-height:20px}
+  .msg.err{color:var(--red)}
+  .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .toolbar input[type=search]{flex:1 1 320px;min-width:220px;padding:11px 14px;border:1px solid #c9d3e0;border-radius:11px;font:inherit;background:#fff}
+  .toolbar input[type=search]:focus{outline:2px solid #9db8e0;border-color:#9db8e0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
+  .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chip .n{opacity:.65;font-size:12px;margin-inline-start:5px}
+  .status{font-size:13px;color:var(--muted);margin:0 0 16px}
+  .status.err{color:var(--red)}
+  section.list{margin-bottom:26px}
+  section.list h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  section.list h2 .n{font-size:13px;color:var(--muted);font-weight:400}
+  .cat{margin:0 0 16px}
+  .cat h3{font-size:13px;color:var(--muted);margin:0 0 8px;font-weight:600}
+  .entry{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin:0 0 9px}
+  .entry .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .entry .name{font-weight:700;font-size:16px}
+  .entry .loc{font-size:12px;color:var(--muted)}
+  .entry .reason{white-space:pre-wrap;margin-top:5px;font-size:14.5px;color:#33415c}
+  .entry img{display:block;margin-top:9px;max-width:130px;max-height:130px;border-radius:9px;border:1px solid var(--line);cursor:zoom-in}
+  .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px}
+  .note h3{margin:0 0 6px;font-size:15.5px}
+  .note .body{white-space:pre-wrap;font-size:14.5px;color:#33415c}
+  .empty{color:var(--muted);font-size:14px;padding:6px 2px}
+  .hidden{display:none !important}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 20px 34px}
+  @media (max-width:620px){main{padding:14px}.card{padding:16px}header{padding:12px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>قائمتي السوداء</h1>
+    <div class="sub">نسخة المتصفح — نفس القائمة اللي على الموبايل</div>
+  </div>
+  <div class="who" id="who">
+    <span id="whoMail"></span>
+    <button id="signOutBtn" type="button">خروج</button>
+  </div>
+</header>
+
+<main>
+  <div class="card center" id="gate">
+    <h2>سجّل الدخول بجوجل</h2>
+    <p>الصفحة دي بتقرأ قائمتك من حسابك أنت بس. مفيش أي بيانات محفوظة في الصفحة، ومفيش حاجة بتظهر قبل ما تسجّل الدخول.</p>
+    <button class="btn primary" id="signInBtn" type="button">الدخول بحساب Google</button>
+    <div class="msg" id="gateMsg"></div>
+  </div>
+
+  <div id="view" class="hidden">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="دوّر بالاسم أو السبب أو المكان أو النوع…" autocomplete="off">
+      <button class="btn" id="refreshBtn" type="button">تحديث</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="status" id="status"></p>
+    <div id="lists"></div>
+    <section class="list" id="notesSection">
+      <h2>الملاحظات <span class="n" id="notesCount"></span></h2>
+      <div id="notes"></div>
+    </section>
+  </div>
+</main>
+
+<footer>القائمة محفوظة في حسابك على Google — التعديل من التطبيق على الموبايل، والصفحة دي بتعرض نفس اللي عليه.</footer>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
