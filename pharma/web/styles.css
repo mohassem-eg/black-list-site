@@ -587,7 +587,8 @@ body[data-lang="en"] .brand-mark{display:none}
 .ml-card{padding:12px;margin-bottom:10px}
 .ml-top{display:flex;align-items:center;gap:9px}
 .ml-drag{color:var(--muted);font-size:17px;cursor:grab;touch-action:none;padding:2px 4px}
-.ml-ico{width:38px;height:38px;border-radius:13px;background:var(--teal-soft);display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.ml-ico{width:38px;height:38px;border-radius:13px;background:var(--teal-soft);display:grid;place-items:center;color:var(--teal-dark);flex:0 0 auto}
+.ml-ico .ml-svg{width:21px;height:21px;display:block}
 .ml-names{min-width:0;flex:1 1 auto;display:flex;flex-direction:column}
 .ml-names b{font-size:14px;overflow-wrap:anywhere}
 .ml-names span{font-size:11px;color:var(--muted);direction:ltr;text-align:right}

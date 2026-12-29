@@ -123,9 +123,22 @@
     return (names[m - 1] || '') + ' ' + parts[0];
   }
 
+  /* Icons are drawn, not typed: an emoji depends on the phone's emoji font and
+     comes out as an empty box on some devices. These are plain SVG shapes, so
+     every item renders the same everywhere. */
+  var ICONS = {
+    iron: '<path d="M12 3s6 6.6 6 10.5A6 6 0 0 1 6 13.5C6 9.6 12 3 12 3z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+    calcium: '<path d="M9 4h6M12 4v6"/><path d="M8 12a4 4 0 0 0 0 8h8a4 4 0 0 0 0-8z"/><path d="M10 16h4"/>',
+    d: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+    prenatal: '<path d="M9 3h6v3H9z"/><path d="M9 6v3a4 4 0 0 0-3 3.9V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6.1A4 4 0 0 0 15 9V6"/><path d="M12 12v5"/>',
+    omega: '<path d="M3 12c3-4 6-4 9 0s6 4 9 0"/><circle cx="7" cy="8.5" r="1"/><path d="M17 15.5c1 0 2 .6 2 1.6s-1 1.6-2 1.6-2-.6-2-1.6 1-1.6 2-1.6z"/>',
+    folic: '<path d="M12 21c0-6 3-10 8-11 0 6-3 10-8 11z"/><path d="M12 21C12 15 9 11 4 10c0 6 3 10 8 11z"/><path d="M12 21v-4"/>',
+    other: '<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9 15 15 9"/>'
+  };
   function iconFor(item) {
-    var map = { iron: '🩸', calcium: '💧', d: '☀️', prenatal: '🍼', omega: '🐟', folic: '🌿', other: '💊' };
-    return map[item.icon] || '💊';
+    var shape = ICONS[item.icon] || ICONS.other;
+    return '<svg class="ml-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shape + '</svg>';
   }
 
   function view() {

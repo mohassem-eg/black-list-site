@@ -1,8 +1,8 @@
 {
-  "versionCode": 49,
-  "versionName": "1.46",
-  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.46.apk",
-  "fileName": "Pharma-Invitations-1.46.apk",
-  "sizeBytes": 2410189,
-  "notes": "قائمة الشهر: قائمة أساسية للبنود، ولكل شهر قائمته وأسماؤه التجارية. النسخ من الشهر اللي فات بيوريك اللي هيتضاف الأول. الشهور القديمة بتفضل زي ما هي."
+  "versionCode": 50,
+  "versionName": "1.46.1",
+  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.46.1.apk",
+  "fileName": "Pharma-Invitations-1.46.1.apk",
+  "sizeBytes": 2410821,
+  "notes": "إصلاح أيقونات بنود قائمة الشهر: كل بند بقى ليه شكل مرسوم بيظهر على كل الموبايلات، مش رمز ممكن يطلع مربع فاضي."
 }
