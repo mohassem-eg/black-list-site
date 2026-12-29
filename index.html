@@ -19,6 +19,9 @@ ul{margin:0;padding-inline-start:20px}
 li{margin:6px 0}
 a{color:#1d4ed8}
 footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px}
+.btn{display:inline-block;background:#172b4d;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;margin-top:6px}
+.btn:hover{background:#0f1e38}
+.dl{background:#ecfdf3;border-color:#a6e9c5}
 </style>
 </head>
 <body>
@@ -29,6 +32,12 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div>
 </header>
 <main class="wrap">
+  <section class="card dl" id="download">
+    <h2>تنزيل التطبيق</h2>
+    <div class="muted" id="dlInfo">جارٍ قراءة آخر نسخة…</div>
+    <a class="btn" id="dlBtn" href="apk/Public-Black-List-1.24.apk">تنزيل النسخة العامة (APK)</a>
+  </section>
+
   <section class="card">
     <h2>ما هو التطبيق</h2>
     <p>تطبيق أندرويد بسيط يجمع في مكان واحد كل مكان أو منتج قررت ألا تشتري منه مرة أخرى، وتكتب أمام كل واحد سبب الاستبعاد كما تريد أن تتذكره. العناصر مرتبة في صناديق حسب النوع (مطاعم، أسماك، محلات، أجهزة وصيانة، تسوق أونلاين)، ويمكنك إضافة عنصر جديد أو تعديله أو حذفه في أي وقت، وإرفاق صورة أو فاتورة إن أردت. وهناك قسم منفصل للملاحظات.</p>
@@ -52,5 +61,15 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </section>
 </main>
 <footer class="wrap">My Black List — تطبيق أندرويد شخصي.</footer>
+<script>
+(function(){
+ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  var a=document.getElementById('dlBtn'), i=document.getElementById('dlInfo');
+  if(!a||!i||!d||!d.public)return;
+  if(d.public.apkUrl&&/^https:\/\//.test(d.public.apkUrl))a.href=d.public.apkUrl;
+  i.textContent='آخر نسخة: '+(d.public.versionName||'')+(d.public.note?(' — '+d.public.note):'');
+ }).catch(function(){var i=document.getElementById('dlInfo');if(i)i.textContent='تنزيل آخر نسخة من التطبيق.';});
+})();
+</script>
 </body>
 </html>
