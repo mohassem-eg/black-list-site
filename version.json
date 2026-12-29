@@ -1,15 +1,15 @@
 {
   "personal": {
-    "versionCode": 22,
-    "versionName": "1.21",
+    "versionCode": 24,
+    "versionName": "1.23",
     "mode": "manual",
-    "note": "التطبيق بقى باسم com.myidea.blacklist. النسخة القديمة لازم تتشال مرة واحدة وتتثبّت دي مكانها."
+    "note": "قسم النسخ اتظبط: نسخة على الموبايل، نسخة في حسابك، وملف. ولو جوجل مش فتح شاشة السماح بالحفظ على Drive، التطبيق بيقولك بالعربي بدل ما يقف على شاشة بيضا."
   },
   "public": {
-    "versionCode": 22,
-    "versionName": "1.21",
+    "versionCode": 24,
+    "versionName": "1.23",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.21.apk",
-    "note": "التطبيق بقى باسم com.myidea.blacklist. النسخة القديمة لازم تتشال مرة واحدة وتتثبّت دي مكانها."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.23.apk",
+    "note": "قسم النسخ اتظبط: نسخة على الموبايل، نسخة في حسابك، وملف. ولو جوجل مش فتح شاشة السماح بالحفظ على Drive، التطبيق بيقولك بالعربي بدل ما يقف على شاشة بيضا."
   }
 }
