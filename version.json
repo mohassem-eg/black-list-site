@@ -1,15 +1,15 @@
 {
   "personal": {
-    "versionCode": 26,
-    "versionName": "1.25",
+    "versionCode": 28,
+    "versionName": "1.27",
     "mode": "manual",
-    "note": "نسخة جديدة: زرار الحفظ مبقاش يقبل دوسة مكررة، وصفحة الموقع بقى فيها زرار تنزيل بيجيب آخر نسخة لوحده."
+    "note": "نسخة 1.27: تسجيل الدخول بجوجل بقى على نفس مشروع Firebase اللي فيه تطبيقات أندرويد بالاسم الجديد — ده سبب رفض جوجل قبل كده. وأي فشل في الدخول بقى بيظهر برسالة عربي على شاشة الدخول نفسها."
   },
   "public": {
-    "versionCode": 26,
-    "versionName": "1.25",
+    "versionCode": 28,
+    "versionName": "1.27",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.25.apk",
-    "note": "نسخة جديدة: زرار الحفظ مبقاش يقبل دوسة مكررة، وصفحة الموقع بقى فيها زرار تنزيل بيجيب آخر نسخة لوحده."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.27.apk",
+    "note": "نسخة 1.27: تسجيل الدخول بجوجل بقى على نفس مشروع Firebase اللي فيه تطبيقات أندرويد بالاسم الجديد — ده سبب رفض جوجل قبل كده. وأي فشل في الدخول بقى بيظهر برسالة عربي على شاشة الدخول نفسها."
   }
 }
