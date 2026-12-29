@@ -1,8 +1,9 @@
 {
-  "versionName": "1.49",
-  "versionCode": 54,
-  "sizeBytes": 2420045,
-  "sha256": "f0de9ee70c02bbfc71e08936e43eb01170588869d996a423d5502fca47a17b4b",
-  "apk": "apk/Pharma-Invitations-1.49.apk",
-  "publishedAt": "2026-12-29T15:51:10Z"
+  "versionCode": 55,
+  "versionName": "1.50",
+  "sizeBytes": 2424497,
+  "sha256": "df13b1c968b549b36458b4127a69addb3e5850b5a505f65f1365baff83f3e9b7",
+  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.50.apk",
+  "fileName": "Pharma-Invitations-1.50.apk",
+  "publishedAt": "2026-12-29T16:00:30Z"
 }

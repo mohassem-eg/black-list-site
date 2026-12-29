@@ -682,7 +682,7 @@
   /* ---------------- shell ---------------- */
   function setActiveTab(view) {
     var tabs = document.querySelectorAll('#tabs .tab');
-    var map = { home: 'home', invitations: 'invitations', companies: 'companies', company: 'companies', products: 'products', search: 'search', dashboard: 'dashboard', settings: 'settings', upcoming: 'upcoming', future: 'upcoming', view: 'invitations', calendar: 'invitations' };
+    var map = { home: 'home', invitations: 'invitations', companies: 'companies', company: 'companies', products: 'products', search: 'search', dashboard: 'dashboard', reports: 'dashboard', settings: 'settings', upcoming: 'upcoming', future: 'upcoming', view: 'invitations', calendar: 'invitations' };
     var target = map[view] || '';
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].classList.toggle('active', tabs[i].getAttribute('data-view') === target);
@@ -848,7 +848,8 @@
       case 'monthly': view.innerHTML = (window.Monthly ? window.Monthly.view() : ''); break;
       case 'search': view.innerHTML = viewSearch(); break;
       case 'company': view.innerHTML = viewCompany(decodeURIComponent(r.arg || '')); break;
-      case 'dashboard': view.innerHTML = viewDashboard(); drawCharts(); break;
+      case 'dashboard': view.innerHTML = viewReports(); drawCharts(); break;
+      case 'reports': view.innerHTML = viewReports(); drawCharts(); break;
       case 'upcoming': view.innerHTML = viewUpcoming(); break;
       case 'calendar': view.innerHTML = viewCalendar(); break;
       case 'future': view.innerHTML = viewFutureForm(r.arg); break;
@@ -895,13 +896,62 @@
   }
 
   /* ---------------- home ---------------- */
-  function viewHome() {
-    var d = data();
-    var nowYear = new Date().getFullYear();
-    var pins = Core.pinsForMonth(d, Math.floor(ui.month / 100), ui.month % 100);
-    var dash = Core.dashboard(d.invitations, { years: 6, nowYear: nowYear });
-    var recent = Core.sortByDateDesc(d.invitations).slice(0, 4);
+  /* The home screen is a set of doors, in the order he gave. Every number that
+     used to live here still exists - it moved to التقارير والإحصائيات, which is
+     one of the doors. Nothing was removed, only moved. */
+  var HOME_CARDS = [
+    { view: 'monthly', ar: 'قائمة الشهر', en: 'Monthly List',
+      svg: '<path d="M4 7h16"/><path d="M4 12h10"/><path d="M4 17h13"/><path d="m17 15 3 3-3 3"/>' },
+    { view: 'upcoming', ar: 'الدعوات القادمة', en: 'Upcoming Invitations',
+      svg: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="m9 16 2 2 4-4"/>' },
+    { view: 'products', ar: 'المنتجات', en: 'Products',
+      svg: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>' },
+    { view: 'companies', ar: 'الشركات', en: 'Companies',
+      svg: '<path d="M3 21h18"/><path d="M5 21V6l7-3 7 3v15"/><path d="M9 10h2M13 10h2M9 14h2M13 14h2"/>' },
+    { view: 'invitations', ar: 'الدعوات', en: 'Invitations',
+      svg: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/>' },
+    { view: 'reports', ar: 'التقارير والإحصائيات', en: 'Reports & Analytics',
+      svg: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
+    { view: 'settings', ar: 'الإعدادات', en: 'Settings',
+      svg: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' }
+  ];
 
+  function viewHome() {
+    var cards = HOME_CARDS.map(function (c) {
+      return '<button class="home-card" type="button" data-action="nav" data-view="' + c.view + '">' +
+        '<span class="home-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + c.svg + '</svg></span>' +
+        '<span class="home-name" dir="auto">' + c.ar + '</span>' +
+        '<span class="home-en">' + c.en + '</span>' +
+        '</button>';
+    }).join('');
+    return '<section class="section">' +
+      '<div class="home-grid">' + cards + '</div>' +
+      '<div style="margin-top:14px">' +
+      '<button class="btn btn-primary btn-block" data-action="new-invitation">+ تسجيل دعوة</button>' +
+      '</div>' +
+      '</section>';
+  }
+
+  /* ---------------- التقارير والإحصائيات ---------------- */
+  /* Everything the home screen used to show: the counts, the month's review, the
+     latest invitations, the company and product statistics, and the monthly cost
+     reports with the charts. */
+  function kpiGrid(dash) {
+    return '<section class="section"><div class="kpi-grid">' +
+      '<div class="kpi"><div class="kpi-value">' + dash.companyCount + '</div><div class="kpi-label">' +
+      bi('شركة', plural(dash.companyCount, '', '', 'company', 'companies')) + '<span>Companies</span></div></div>' +
+      '<div class="kpi"><div class="kpi-value">' + dash.invitationCount + '</div><div class="kpi-label">' +
+      bi('دعوة', plural(dash.invitationCount, '', '', 'invitation', 'invitations')) + '<span>Invitations</span></div></div>' +
+      '<div class="kpi"><div class="kpi-value" style="font-size:15px">' + money(dash.totalCost) +
+      '</div><div class="kpi-label">إجمالي التكلفة<span>Est. cost</span></div></div>' +
+      '</div></section>';
+  }
+
+  /** The month's review, moved off the home screen with its arrows and its note. */
+  function monthReviewCard() {
+    var d = data();
+    var pins = Core.pinsForMonth(d, Math.floor(ui.month / 100), ui.month % 100);
     var pinsHtml = pins.length ? pins.map(function (p) {
       var runOf = (p.months || 1) > 1
         ? '<span class="pin-run">' + bi('شهر ' + Core.pinMonthNumber(p, Math.floor(ui.month / 100), ui.month % 100) + ' من ' + p.months,
@@ -913,45 +963,78 @@
     }).join('') : '<div class="empty" style="padding:14px 6px"><p>مفيش منتجات مثبتة للشهر ده</p>' +
       '<p class="sub">روح تاب «المنتجات» ودوس «ثبّت» جنب أي منتج</p>' +
       '<button class="btn btn-outline" style="margin-top:8px" data-action="nav" data-view="products">افتح المنتجات</button></div>';
+    return '<section class="section">' +
+      '<div class="card month-card">' +
+      '<div class="month-head">' +
+      '<div class="title-stack"><div class="section-title">قائمة مراجعة الشهر</div>' +
+      '<div class="sub-line">منتجات مثبتة من كل الشركات</div></div>' +
+      '<div class="month-nav">' +
+      '<button class="icon-btn" data-action="month-prev" aria-label="الشهر السابق">›</button>' +
+      '<div class="month-label">' + monthLabel(ui.month) + '</div>' +
+      '<button class="icon-btn" data-action="month-next" aria-label="الشهر التالي">‹</button>' +
+      '</div></div>' +
+      '<div class="pin-list">' + pinsHtml + '</div>' +
+      '<div class="month-note">قائمة تذكير للمراجعة فقط، منفصلة عن الدعوات وتكاليفها. قرار وصف الدوا بيفضل حسب حالة المريض.</div>' +
+      '</div></section>';
+  }
 
-    var recentHtml = recent.length ? recent.map(invCard).join('') :
+  function recentInvitationsCard() {
+    var d = data();
+    var recent = Core.sortByDateDesc(d.invitations).slice(0, 4);
+    var html = recent.length ? recent.map(invCard).join('') :
       '<div class="empty"><div class="big">+</div><p>لسه مفيش دعوات مسجّلة</p><p class="sub">ابدأ بتسجيل أول دعوة</p></div>';
+    return '<section class="section">' +
+      '<div class="section-head"><div class="section-title">أحدث الدعوات</div>' +
+      '<a class="section-link" href="#invitations">الكل</a></div>' + html + '</section>';
+  }
 
-    return '' +
-      '<section class="section">' +
-      '  <div class="card month-card">' +
-      '    <div class="month-head">' +
-      '      <div class="title-stack"><div class="section-title">قائمة مراجعة الشهر</div>' +
-      '      <div class="sub-line">منتجات مثبتة من كل الشركات</div></div>' +
-      '      <div class="month-nav">' +
-      '        <button class="icon-btn" data-action="month-prev" aria-label="الشهر السابق">›</button>' +
-      '        <div class="month-label">' + monthLabel(ui.month) + '</div>' +
-      '        <button class="icon-btn" data-action="month-next" aria-label="الشهر التالي">‹</button>' +
-      '      </div>' +
-      '    </div>' +
-      '    <div class="pin-list">' + pinsHtml + '</div>' +
-      '    <div class="month-note">قائمة تذكير للمراجعة فقط، منفصلة عن الدعوات وتكاليفها. قرار وصف الدوا بيفضل حسب حالة المريض.</div>' +
-      '  </div>' +
-      '</section>' +
-      upcomingStrip(d) +
-      '<section class="section">' +
-      '  <div class="kpi-grid">' +
-      '    <div class="kpi"><div class="kpi-value">' + dash.companyCount + '</div><div class="kpi-label">' + bi('شركة', plural(dash.companyCount, '', '', 'company', 'companies')) + '<span>Companies</span></div></div>' +
-      '    <div class="kpi"><div class="kpi-value">' + dash.invitationCount + '</div><div class="kpi-label">' + bi('دعوة', plural(dash.invitationCount, '', '', 'invitation', 'invitations')) + '<span>Invitations</span></div></div>' +
-      '    <div class="kpi"><div class="kpi-value" style="font-size:15px">' + money(dash.totalCost) + '</div><div class="kpi-label">إجمالي التكلفة<span>Est. cost</span></div></div>' +
-      '  </div>' +
-      '</section>' +
-      '<section class="section">' +
-      '  <div class="btn-row">' +
-      '    <button class="btn btn-primary" data-action="new-invitation">+ تسجيل دعوة</button>' +
-      '    <button class="btn btn-outline" data-action="nav" data-view="dashboard">لوحة التحكم</button>' +
-      '  </div>' +
-      '</section>' +
-      '<section class="section">' +
-      '  <div class="section-head"><div class="section-title">أحدث الدعوات</div>' +
-      '  <a class="section-link" href="#invitations">الكل</a></div>' +
-      recentHtml +
-      '</section>';
+  /** How often each product name appears in his invitations, most used first. */
+  function productStatsCard() {
+    var d = data();
+    var counts = {}, order = [];
+    (d.invitations || []).forEach(function (inv) {
+      var names = [];
+      if (inv.mainProduct) names.push(inv.mainProduct);
+      String(inv.otherProducts || '').split(/[،,]/).forEach(function (n) { n = n.trim(); if (n) names.push(n); });
+      (inv.promoProducts || []).forEach(function (x) {
+        var n = typeof x === 'string' ? x : (x && x.name) || '';
+        if (n) names.push(n);
+      });
+      names.forEach(function (n) {
+        var k = String(n).trim().toLowerCase();
+        if (!k) return;
+        if (!counts[k]) { counts[k] = { name: String(n).trim(), n: 0 }; order.push(k); }
+        counts[k].n++;
+      });
+    });
+    order.sort(function (a, b) { return counts[b].n - counts[a].n; });
+    var max = order.length ? counts[order[0]].n : 1;
+    var rows = order.slice(0, 12).map(function (k) {
+      var r = counts[k];
+      return '<div class="bar-row"><div class="bar-top"><span dir="auto">' + esc(r.name) + '</span><span>' + r.n + '</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round((r.n / max) * 100) + '%"></div></div></div>';
+    }).join('');
+    var all = Core.allProducts(d).length;
+    return '<section class="section"><div class="card card-tight">' +
+      '<div class="chart-title">إحصائيات المنتجات</div>' +
+      '<div class="hint" style="margin:-2px 0 8px">' + all + ' منتج في دعواتك. الأكثر ذكرًا فوق.</div>' +
+      (rows || '<div class="empty" style="padding:12px"><p>مفيش منتجات مسجّلة</p></div>') +
+      '</div></section>';
+  }
+
+  function viewReports() {
+    var d = data();
+    var nowYear = new Date().getFullYear();
+    var dash = Core.dashboard(d.invitations, { years: ui.dashYears, nowYear: nowYear, company: ui.dashCompany });
+    return '<section class="section"><div class="card card-tight" style="text-align:center">' +
+      '<div class="section-title">التقارير والإحصائيات</div>' +
+      '<div class="sub-line">Reports &amp; Analytics</div>' +
+      '</div></section>' +
+      kpiGrid(dash) +
+      monthReviewCard() +
+      recentInvitationsCard() +
+      productStatsCard() +
+      viewDashboard(true);
   }
 
   function upcomingStrip(d) {
@@ -1146,6 +1229,88 @@
   }
 
   /* ---------------- invitations list ---------------- */
+  /* ---------------- duplicates ----------------
+     The same visit can end up on the server under two ids (a different id seed, or
+     a batch that was refused and retried). Pulling that back used to add a second
+     card. Merging now recognises the twin and skips it, and this finds the copies
+     that were already made so he can clear them - after seeing exactly what goes. */
+  function invContentKey(inv) {
+    var f = function (v) { return String(v === undefined || v === null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' '); };
+    return [f(inv.company), f(inv.date), f(inv.mainProduct), f(inv.otherProducts),
+      String(Number(inv.cost) || 0), f(inv.location)].join('|');
+  }
+
+  /** Groups of two or more invitations that say exactly the same thing. */
+  function dupeGroups() {
+    var d = data();
+    var by = {}, order = [];
+    (d.invitations || []).forEach(function (inv) {
+      if (!inv || !inv.id) return;
+      var k = invContentKey(inv);
+      if (!by[k]) { by[k] = []; order.push(k); }
+      by[k].push(inv);
+    });
+    return order.map(function (k) { return by[k]; }).filter(function (g) { return g.length > 1; });
+  }
+
+  /** The one that stays: the oldest record, so the copy he made first is the one kept. */
+  function keeperOf(group) {
+    return group.slice().sort(function (a, b) {
+      var aw = Date.parse(a.createdAt || a.updatedAt || '') || 0;
+      var bw = Date.parse(b.createdAt || b.updatedAt || '') || 0;
+      if (aw !== bw) return aw - bw;
+      return String(a.id) < String(b.id) ? -1 : 1;
+    })[0];
+  }
+
+  function openDupePreview() {
+    var groups = dupeGroups();
+    if (!groups.length) { toast(bi('مفيش دعوات مكررة', 'No duplicates')); return; }
+    var extra = 0;
+    var rows = groups.map(function (g) {
+      var keep = keeperOf(g);
+      var gone = g.filter(function (x) { return x.id !== keep.id; });
+      extra += gone.length;
+      return '<div class="ml-preview-row"><b dir="auto">' + esc(keep.company || 'بدون شركة') + '</b>' +
+        '<div class="ml-preview-brands">' + esc(fmtDate(keep.date)) + ' • ' + money(keep.cost) +
+        (keep.mainProduct ? ' • ' + esc(keep.mainProduct) : '') + '</div>' +
+        '<div class="hint">' + g.length + ' ' + bi('نسخة — هيفضل واحدة ويتشال', 'copies - one stays,') + ' ' + gone.length + '</div></div>';
+    }).join('');
+    openModal('<h3>' + bi('دعوات مكررة', 'Duplicate invitations') + '</h3>' +
+      '<p class="modal-sub">' + bi('النسخ دي نفس الدعوة بالظبط (نفس الشركة والتاريخ والمنتج والتكلفة والمكان). هيفضل أقدم واحد من كل مجموعة، والباقي يروح سلة المحذوفات — مش بيتمسح خالص.',
+        'These copies are the same invitation (same company, date, product, cost and place). The oldest of each group stays; the rest go to the deleted list - nothing is destroyed.') + '</p>' +
+      '<div class="ml-preview">' + rows + '</div>' +
+      '<p class="modal-sub">' + bi('هيتشال ' + extra + ' نسخة.', extra + ' copies will be removed.') + '</p>' +
+      '<div class="modal-actions"><button class="btn btn-primary" data-action="dupes-clean">' +
+      bi('شيل المكرر', 'Remove the duplicates') + '</button>' +
+      '<button class="btn btn-outline" data-action="close-modal">إلغاء</button></div>');
+  }
+
+  function cleanDupes() {
+    var groups = dupeGroups();
+    var removed = 0;
+    groups.forEach(function (g) {
+      var keep = keeperOf(g);
+      g.forEach(function (inv) {
+        if (inv.id === keep.id) return;
+        /* the copy that came from the server keeps its server id, so its row on the
+           server is tombstoned with it instead of coming back on the next pull */
+        if (Array.isArray(inv.serverIds) && inv.serverIds.length) {
+          var d0 = data();
+          (d0.invitations || []).forEach(function (x) { if (x.id === keep.id) x.serverIds = inv.serverIds; });
+        }
+        if (Core.deleteInvitation(data(), inv.id)) removed++;
+      });
+    });
+    Store.save();
+    markDirty();
+    scheduleFlush(1200);
+    closeModal();
+    clearError();
+    render();
+    toast(bi('اتشال ' + removed + ' نسخة مكررة، والباقي زي ما هو', removed + ' duplicates removed'));
+  }
+
   function viewInvitations() {
     var d = data();
     var results = Core.sortByDateDesc(Core.searchInvitations(d.invitations, ui.search));
@@ -1160,6 +1325,8 @@
       '  <div class="result-count">' + (ui.search ? results.length + ' دعوة مطابقة' : 'كل الدعوات: ' + results.length) +
       (results.length ? ' • ' + money(total) : '') + '</div>' +
       '  <button class="btn btn-primary btn-block" style="margin-bottom:12px" data-action="new-invitation">+ تسجيل دعوة جديدة</button>' +
+      (dupeGroups().length ? '  <button class="btn btn-outline btn-block" style="margin-bottom:12px" data-action="dupes-preview">' +
+        bi('في دعوات مكررة — شوفها قبل ما تتمسح', 'There are duplicates - review them first') + ' (' + dupeGroups().length + ')</button>' : '') +
       (results.length ? results.map(invCard).join('') :
         '<div class="empty"><div class="big">🔍</div><p>' + (ui.search ? 'مفيش دعوات مطابقة للبحث' : 'لسه مفيش دعوات') + '</p>' +
         '<p class="sub">' + (ui.search ? 'جرّب اسم شركة أو منتج تاني' : 'اضغط + لتسجيل أول دعوة') + '</p></div>') +
@@ -1974,7 +2141,7 @@
   }
 
   /* ---------------- dashboard ---------------- */
-  function viewDashboard() {
+  function viewDashboard(skipKpi) {
     var d = data();
     var nowYear = new Date().getFullYear();
     var names = [];
@@ -1999,16 +2166,28 @@
     }
 
     var hl = dash.highlights;
+    /* Each card is built whole: the old string left the label div and the card
+       itself unclosed, so the browser nested the three cards inside one another
+       and squeezed them into slivers - one letter per line on his phone. */
+    function highlightCard(iconClass, iconChar, label, value, sub) {
+      return '<div class="highlight">' +
+        '<div class="ico ' + iconClass + '">' + iconChar + '</div>' +
+        '<div class="hl-body">' +
+        '<div class="h-label">' + label + '</div>' +
+        '<div class="h-value" dir="auto">' + value + '</div>' +
+        '<div class="h-sub">' + sub + '</div>' +
+        '</div></div>';
+    }
     var hlHtml = '' +
-      '<div class="highlight"><div class="ico teal">★</div><div style="min-width:0"><div class="h-label">أكثر الشركات دعوةً' +
-      '<div class="h-value" dir="auto">' + (hl.mostInvitations ? esc(hl.mostInvitations.name) : '—') + '</div>' +
-      '<div class="h-sub">' + (hl.mostInvitations ? hl.mostInvitations.count + ' ' + plural(hl.mostInvitations.count, 'دعوة', 'دعوات', 'invitation', 'invitations') : bi('مفيش بيانات', 'No data')) + '</div></div></div>' +
-      '<div class="highlight"><div class="ico gold">£</div><div style="min-width:0"><div class="h-label">أعلى إجمالي تكلفة' +
-      '<div class="h-value" dir="auto">' + (hl.highestTotalCost ? esc(hl.highestTotalCost.name) : '—') + '</div>' +
-      '<div class="h-sub">' + (hl.highestTotalCost ? money(hl.highestTotalCost.totalCost) + bi(' في ', ' in ') + hl.highestTotalCost.count + ' ' + plural(hl.highestTotalCost.count, 'دعوة', 'دعوات', 'invitation', 'invitations') : bi('مفيش بيانات', 'No data')) + '</div></div></div>' +
-      '<div class="highlight"><div class="ico blue">↑</div><div style="min-width:0"><div class="h-label">أغلى دعوة واحدة' +
-      '<div class="h-value" dir="auto">' + (hl.highestSingleInvitation ? esc(hl.highestSingleInvitation.label || Core.groupLabel(hl.highestSingleInvitation)) : '—') + '</div>' +
-      '<div class="h-sub">' + (hl.highestSingleInvitation ? money(hl.highestSingleInvitation.cost) + '<span class="dot-sep">•</span>' + fmtDate(hl.highestSingleInvitation.date) : 'مفيش بيانات') + '</div></div></div>';
+      highlightCard('teal', '★', 'أكثر الشركات دعوةً',
+        hl.mostInvitations ? esc(hl.mostInvitations.name) : '—',
+        hl.mostInvitations ? hl.mostInvitations.count + ' ' + plural(hl.mostInvitations.count, 'دعوة', 'دعوات', 'invitation', 'invitations') : bi('مفيش بيانات', 'No data')) +
+      highlightCard('gold', '£', 'أعلى إجمالي تكلفة',
+        hl.highestTotalCost ? esc(hl.highestTotalCost.name) : '—',
+        hl.highestTotalCost ? money(hl.highestTotalCost.totalCost) + bi(' في ', ' in ') + hl.highestTotalCost.count + ' ' + plural(hl.highestTotalCost.count, 'دعوة', 'دعوات', 'invitation', 'invitations') : bi('مفيش بيانات', 'No data')) +
+      highlightCard('blue', '↑', 'أغلى دعوة واحدة',
+        hl.highestSingleInvitation ? esc(hl.highestSingleInvitation.label || Core.groupLabel(hl.highestSingleInvitation)) : '—',
+        hl.highestSingleInvitation ? money(hl.highestSingleInvitation.cost) + '<span class="dot-sep">•</span>' + fmtDate(hl.highestSingleInvitation.date) : 'مفيش بيانات');
 
     var perCompanyRows = dash.perCompany.map(function (c) {
       var chips = c.costs.map(function (x) { return '<span class="cost-chip">' + compact(x.cost) + '</span>'; }).join('');
@@ -2052,11 +2231,11 @@
       '    <select id="dash-company" data-action="dash-company">' + companyOptions + '</select>' +
       '    <select id="dash-years" data-action="dash-years">' + yearsOptions + '</select>' +
       '  </div>' +
-      '  <div class="kpi-grid">' +
-      '    <div class="kpi"><div class="kpi-value">' + dash.companyCount + '</div><div class="kpi-label">' + bi('شركة', plural(dash.companyCount, '', '', 'company', 'companies')) + '<span>Companies</span></div></div>' +
-      '    <div class="kpi"><div class="kpi-value">' + dash.invitationCount + '</div><div class="kpi-label">' + bi('دعوة', plural(dash.invitationCount, '', '', 'invitation', 'invitations')) + '<span>Invitations</span></div></div>' +
-      '    <div class="kpi"><div class="kpi-value" style="font-size:15px">' + money(dash.totalCost) + '</div><div class="kpi-label">إجمالي التكلفة<span>Est. cost</span></div></div>' +
-      '  </div>' +
+      '  ' + (skipKpi ? '' : '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="kpi-value">' + dash.companyCount + '</div><div class="kpi-label">' + bi('شركة', plural(dash.companyCount, '', '', 'company', 'companies')) + '<span>Companies</span></div></div>' +
+        '<div class="kpi"><div class="kpi-value">' + dash.invitationCount + '</div><div class="kpi-label">' + bi('دعوة', plural(dash.invitationCount, '', '', 'invitation', 'invitations')) + '<span>Invitations</span></div></div>' +
+        '<div class="kpi"><div class="kpi-value" style="font-size:15px">' + money(dash.totalCost) + '</div><div class="kpi-label">إجمالي التكلفة<span>Est. cost</span></div></div>' +
+        '</div>') +
       '</section>' +
       '<section class="section">' +
       '  <div class="section-head"><div class="section-title">أبرز الأرقام</div></div>' +
@@ -3792,6 +3971,8 @@
     if (action === 'edit-invitation') { ui.draft = null; go('invitation/' + el.getAttribute('data-id')); return; }
     if (action === 'same-company-invitation') { seedSameCompany(el.getAttribute('data-id')); return; }
     if (action === 'delete-invitation') { openDeleteModal(el.getAttribute('data-id')); return; }
+    if (action === 'dupes-preview') { openDupePreview(); return; }
+    if (action === 'dupes-clean') { cleanDupes(); return; }
     if (action === 'confirm-delete') {
       Core.deleteInvitation(data(), el.getAttribute('data-id'));
       Store.save(); closeModal();

@@ -144,9 +144,13 @@
   /** Writes rows as documents; 500 per commit, which is far more than he will ever have. */
   function pushRows(uid, rows, token) {
     var writes = [];
+    var seen = {};                    /* one document may appear once in a commit */
     COLLECTIONS.forEach(function (c) {
-      (rows[c] || []).forEach(function (row) {
+      var list = (global.SB && global.SB.dedupeRows) ? global.SB.dedupeRows(rows[c] || []) : (rows[c] || []);
+      list.forEach(function (row) {
         if (!row || !row.id) return;
+        if (seen[c + '|' + row.id]) return;
+        seen[c + '|' + row.id] = 1;
         writes.push({
           update: {
             name: 'projects/' + CFG.projectId + '/databases/(default)/documents/' +

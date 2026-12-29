@@ -227,6 +227,16 @@
        data.trash on the phone, so the older version is still there. */
     (d.trash || []).forEach(function (t) {
       if (!t || !t.id) return;
+      (t.serverIds || []).forEach(function (sid) {
+        if (!sid || String(sid) === String(t.id)) return;
+        out.invitations.push({
+          id: String(sid), user_id: userId, company_id: null, company_text: String(t.company || ''),
+          main_product: '', other_products: '', top_product: '',
+          invite_date: dateOnly(t.date), location: '', cost: 0, notes: '', rating: null,
+          client_updated_at: iso(t.deletedAt || new Date().toISOString()),
+          deleted_at: iso(t.deletedAt || new Date().toISOString())
+        });
+      });
       out.invitations.push({
         id: remoteId('inv', userId, t.id),
         user_id: userId,
@@ -317,6 +327,24 @@
   /* ---------------- rows back into the local state ---------------- */
 
   /** Pulled rows are added to what is on the phone; nothing local is ever removed. */
+  /** What makes two invitations the same visit, whatever their ids are. */
+  function contentKey(rec) {
+    var f = function (v) { return String(v === undefined || v === null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' '); };
+    return [f(rec.company || rec.company_text), f(rec.date || rec.invite_date), f(rec.mainProduct || rec.main_product),
+      f(rec.otherProducts || rec.other_products), String(Number(rec.cost) || 0), f(rec.location)].join('|');
+  }
+
+  function byContent(state, row) {
+    var d = (state.data && state.data[state.activeProfileId]) || null;
+    if (!d) return null;
+    var key = contentKey(row);
+    var hit = null;
+    (d.invitations || []).forEach(function (inv) {
+      if (!hit && contentKey(inv) === key) hit = inv;
+    });
+    return hit;
+  }
+
   /** True when the two copies say different things, so the loser is worth keeping. */
   function rowDiffers(local, row) {
     return String(local.company || '') !== String(row.company_text || '') ||
@@ -343,6 +371,16 @@
       var local = byId[row.id];
       var remoteWhen = Date.parse(row.client_updated_at || '') || 0;
       if (!local) {
+        /* The same invitation can reach the server under a second id (a different
+           id seed, or a retry after a refused batch). Matching the content and
+           skipping the add is what stops one visit turning into three cards. The
+           second server id is remembered so a cleanup can tombstone it later. */
+        var twin = byContent(state, row);
+        if (twin) {
+          twin.serverIds = Array.isArray(twin.serverIds) ? twin.serverIds : [];
+          if (twin.serverIds.indexOf(row.id) < 0) twin.serverIds.push(row.id);
+          return;
+        }
         d.invitations.push({
           id: row.id,
           company: row.company_text || '',
@@ -401,7 +439,28 @@
      one-line SQL that turns the hand-made order back on */
   var orderUnsynced = false;
 
+  /* One statement cannot touch the same conflict key twice: Postgres answers
+     "ON CONFLICT DO UPDATE command cannot affect row a second time" and the whole
+     batch is refused. Rows can collide now that a row which came down from the
+     server keeps its own id, so the same record can be planned twice. Keep the
+     newest version of each id and send it once. */
+  function dedupeRows(rows) {
+    if (!rows || !rows.length) return [];
+    var at = {};
+    var order = [];
+    rows.forEach(function (r) {
+      if (!r || !r.id) return;
+      var key = String(r.id);
+      var when = String(r.client_updated_at || r.updated_at || r.deleted_at || '');
+      if (!(key in at)) { at[key] = r; order.push(key); return; }
+      var had = String(at[key].client_updated_at || at[key].updated_at || at[key].deleted_at || '');
+      if (when >= had) at[key] = r;      /* the newest version of the same row wins */
+    });
+    return order.map(function (k) { return at[k]; });
+  }
+
   function upsert(table, rows, token) {
+    rows = dedupeRows(rows);
     if (!rows.length) return Promise.resolve(null);
     var send = function (body) {
       return call('/rest/v1/' + table + '?on_conflict=id', {
@@ -651,6 +710,8 @@
     refresh: refresh,
     sessionFrom: sessionFrom,
     planPush: planPush,
+    dedupeRows: dedupeRows,
+    contentKey: contentKey,
     mergeRemote: mergeRemote,
     sync: sync,
     orderUnsynced: function () { return orderUnsynced; }
