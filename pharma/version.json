@@ -1,8 +1,8 @@
 {
-  "versionCode": 51,
-  "versionName": "1.46.2",
-  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.46.2.apk",
-  "fileName": "Pharma-Invitations-1.46.2.apk",
-  "sizeBytes": 2411429,
-  "notes": "رجوع تسجيل الدخول من جوجل بقى بيتقال: لو اتلغى أو فشل أو لسه ما وصلش، التطبيق بيقولك بالعربي وبيطمنك إن بياناتك على الموبايل زي ما هي، بدل ما ترجع لشاشة الدخول من غير كلام."
+  "versionCode": 52,
+  "versionName": "1.47",
+  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.47.apk",
+  "fileName": "Pharma-Invitations-1.47.apk",
+  "sizeBytes": 2414477,
+  "notes": "تسجيل الدخول بجوجل بيفتح شاشة جوجل اللي جوه التطبيق نفسه (اختيار الحساب من Play services)، من غير متصفح ومن غير رجوع. ولو الجهاز مش قادر يفتحها، بيحاول في المتصفح لوحده. وأي فشل أو إلغاء بيظهر بالعربي."
 }
