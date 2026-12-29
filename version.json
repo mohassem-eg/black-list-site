@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 51,
-    "versionName": "1.50",
+    "versionCode": 53,
+    "versionName": "1.52",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.50.apk",
-    "note": "نسخة 1.50: شاشة المنتج بقت تفتح فوق صفحة المحل (كانت بتفتح وراها)، ومنتجات المحل بتظهر جوه الكارت في القائمة، والكارت بيقول كام أسود وكام أبيض، وتعليق المنتج بيتحفظ وبيبان. النسخة المنشورة مفيهاش أي بيانات."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.52.apk",
+    "note": "نسخة 1.52: التطبيق بيفتح على قائمتك من غير أي تسجيل دخول (البريد مرة واحدة بس واختياري)، شاشة تعديل العنصر بقت شيت فوق القائمة وزرار الحفظ ظاهر، «تعديل» بقى بيفتح المحرر بدل ما الصفحة تنط لفوق، ومنتجات المحل بقت في الكارت. النسخة المنشورة مفيهاش أي بيانات."
   },
   "public": {
-    "versionCode": 51,
-    "versionName": "1.50",
+    "versionCode": 53,
+    "versionName": "1.52",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.50.apk",
-    "note": "نسخة 1.50: شاشة المنتج بتفتح فوق صفحة المحل، ومنتجات المحل بتظهر جوه الكارت في القائمة، والكارت بيقول كام أسود وكام أبيض، وتعليق المنتج بيتحفظ وبيبان."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.52.apk",
+    "note": "نسخة 1.52: التطبيق بيفتح على القائمة من غير تسجيل دخول، شاشة التعديل بقت شيت فوق القائمة وزرار الحفظ ظاهر، ومنتجات المحل بقت في الكارت."
   }
 }
