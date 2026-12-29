@@ -247,11 +247,17 @@
       kind: kind === 'ok' ? 'ok' : 'error',
       title: String(title || ''),
       raw: String(detail || ''),
-      hint: String(hint || '')
+      hint: String(hint || ''),
+      action: null
     };
     renderBanner();
   }
   function showError(title, raw, hint) { showBanner('error', title, raw, hint); }
+  /* a failure card that carries its own way out: the button under it is the retry */
+  function showAuthFailure(title, raw, hint, action) {
+    showBanner('error', title, raw, hint);
+    if (action) { ui.err.action = action; renderBanner(); }
+  }
   /* a success that stays on screen until he closes it: proof the copy exists, with
      the file name in it, not a toast that disappears after two seconds */
   function showOk(title, detail, hint) { showBanner('ok', title, detail, hint); }
@@ -275,6 +281,8 @@
       (ui.err.raw ? (ok
         ? '<div class="ok-file" dir="ltr">' + esc(ui.err.raw) + '</div>'
         : '<div class="sync-raw" dir="ltr">' + esc(ui.err.raw) + '</div>') : '') +
+      (ui.err.action ? '<div class="err-act"><button class="btn btn-outline btn-block" type="button" data-action="' +
+        esc(ui.err.action.action) + '">' + esc(ui.err.action.label) + '</button></div>' : '') +
       '</div>';
     el.classList.add('show');
   }
@@ -2847,9 +2855,9 @@
       '<button class="btn btn-outline btn-sm" data-action="fb-signout">' + bi('خروج', 'Sign out') + '</button></div>' +
       (ui.migrating ? '<div class="sync-note">' + esc(ui.migrationNote || '') + '</div>' : '') +
       '<button class="btn btn-primary btn-block" style="margin-top:10px" data-action="fb-migrate"' +
-      (ui.migrating ? ' disabled' : '') + '>' + bi('انقل بياناتي إلى Firebase', 'Move my data to Firebase') + '</button>' +
-      '<div class="hint">' + bi('هيكتب كل حاجة على Firebase، يرجع يقراها، ويقارن العدد جدول جدول — ولو فيه فرق بسيط مش هيحوّل التطبيق ويقولك الفرق.',
-        'It writes everything to Firebase, reads it back and compares each table; if anything differs it does not switch and tells you the difference.') + '</div>' +
+      (ui.migrating ? ' disabled' : '') + '>' + bi('زامن بياناتي مع Firebase', 'Sync my data with Firebase') + '</button>' +
+      '<div class="hint">' + bi('الأول بيقرا اللي على السيرفر: لو السيرفر فيه بياناتك هيقولك الأرقام وينزّلها على الموبايل، ولو الموبايل فيه أكتر بيرفع اللي عليه ويقراه تاني صف صف قبل ما يحوّل التطبيق — ومش بيحوّل لو فيه صف ما وصلش.',
+        'It reads the account first: if the account holds your data it names the numbers and brings it down; if the phone holds more it writes it up, reads it back row by row and only then switches the app - and it will not switch if a row did not arrive.') + '</div>' +
       '</div>';
   }
 
@@ -2861,7 +2869,74 @@
     return out;
   }
 
-  function migrateToFirebase() {
+  var COLL_LABEL = {
+    companies: 'شركات', invitations: 'دعوات', products: 'منتجات', reps: 'مندوبين',
+    sponsorships: 'رعايات', upcoming: 'قادمة', photos: 'صور'
+  };
+
+  /** What the phone itself holds, counted with a throwaway seed so a missing
+      session can never make the phone look empty. */
+  function phoneCounts() {
+    var rows = window.SB.planPush(S, { uid: 'probe' });
+    var out = {};
+    window.FB.collections.forEach(function (c) { out[c] = (rows[c] || []).length; });
+    return out;
+  }
+
+  function serverCounts(remote) {
+    var out = {};
+    window.FB.collections.forEach(function (c) { out[c] = ((remote && remote[c]) || []).length; });
+    return out;
+  }
+
+  /** «9 دعوات، 4 شركات» - only the collections that hold something. */
+  function countsPhrase(counts) {
+    var parts = [];
+    window.FB.collections.forEach(function (c) {
+      if (counts[c]) parts.push(counts[c] + ' ' + (COLL_LABEL[c] || c));
+    });
+    return parts.length ? parts.join('، ') : 'مفيش حاجة';
+  }
+
+  function fbTokenNow() {
+    var f = fbSession();
+    if (!window.FB || !f.accessToken) return Promise.resolve('');
+    if (Date.now() < (f.expiresAt || 0) || !f.refreshToken) return Promise.resolve(f.accessToken);
+    return fbToken();
+  }
+
+  /** The id seed the rows on the account were written with. Every row id is a
+      deterministic hash of (seed | kind | local id), so the seed can be found by
+      trying the candidates against rows that already exist on both sides. */
+  function pickSeed(remote) {
+    var ids = {};
+    window.FB.collections.forEach(function (c) {
+      ((remote && remote[c]) || []).forEach(function (r) { if (r && r.id) ids[String(r.id)] = 1; });
+    });
+    var f = fbSession();
+    var sy = syncState();
+    var cands = [];
+    if (sy && sy.userId) cands.push(sy.userId);
+    if (f && f.userId) cands.push(f.userId);
+    cands.push('');
+    var best = null;
+    cands.forEach(function (cand) {
+      var plan = window.SB.planPush(S, { uid: cand });
+      var hit = 0;
+      window.FB.collections.forEach(function (c) {
+        (plan[c] || []).forEach(function (row) { if (ids[String(row.id)]) hit++; });
+      });
+      if (!best || hit > best.hit) best = { seed: cand, hit: hit };
+    });
+    if (best && best.hit > 0) return best.seed;
+    return (f && f.userId) || '';
+  }
+
+  /* The account is read first, every time. Two directions, never a guess:
+     the account holds more -> bring it down (nothing is written up there);
+     the phone holds more -> write it up, wait for every write, read it back,
+     and only switch the app over when every single row is there. */
+  function fbCompare() {
     if (!fbReady()) { showError(bi('Firebase مش متظبط', 'Firebase is not configured'), 'FB_CONFIG is empty in this build'); return; }
     var f = fbSession();
     if (!f.accessToken || !f.userId) {
@@ -2869,53 +2944,57 @@
       return;
     }
     ui.migrating = true;
-    ui.migrationNote = bi('بقرأ بياناتك من السيرفر القديم…', 'Reading your data from the old server…');
+    ui.migrationNote = bi('بقرأ اللي على السيرفر…', 'Reading what is on the account…');
     render();
-    var fromOld = false;
-    var oldCounts = null;
-    var step = Promise.resolve(null);
-    if (window.SB && syncState().accessToken) {
-      step = sbToken().then(function (t) {
-        if (!t) return null;
-        return window.SB.pullAll(syncState().userId, t);
-      }).catch(function () { return null; });     /* an expired old session must not block the move */
-    }
-    step.then(function (remote) {
-      if (remote) {
-        fromOld = true;
-        oldCounts = {};
-        window.FB.collections.forEach(function (c) { oldCounts[c] = (remote[c] || []).length; });
-        window.SB.mergeAll(S, remote);            /* brings down anything the phone lacks; removes nothing */
-        Store.save();
-      }
-      ui.migrationNote = bi('بكتب بياناتك على Firebase…', 'Writing your data to Firebase…');
-      render();
-      var rows = window.SB.planPush(S);
-      return fbToken().then(function (t) { return window.FB.pushRows(f.userId, rows, t); });
-    }).then(function () {
-      ui.migrationNote = bi('بتأكد إن كل حاجة وصلت…', 'Checking that everything arrived…');
-      render();
-      return fbToken().then(function (t) { return window.FB.pullAll(f.userId, t); });
-    }).then(function (remoteFb) {
-      var planned = window.SB.planPush(S);
-      var diff = [];
-      var counts = {};
-      window.FB.collections.forEach(function (c) {
-        var want = (planned[c] || []).length;
-        var got = (remoteFb[c] || []).length;
-        counts[c] = { want: want, got: got };
-        if (want !== got) diff.push(c + ': ' + got + '/' + want);
-      });
+    fbTokenNow().then(function (t) {
+      if (!t) throw new Error('signed_out');
+      return window.FB.pullAll(f.userId, t);
+    }).then(function (remote) {
       ui.migrating = false;
       ui.migrationNote = '';
-      if (diff.length) {
-        showError(bi('النقل مش مكتمل — التطبيق لسه على السيرفر القديم', 'The move is incomplete - the app is still on the old server'),
-          'counts differ: ' + diff.join(', '),
-          bi('مفيش حاجة ضاعت: بياناتك على الموبايل زي ما هي. جرّب «انقل بياناتي» تاني.',
-            'Nothing is lost: your data on the phone is untouched. Try Move my data again.'));
+      var phone = phoneCounts();
+      var server = serverCounts(remote);
+      var serverTotal = 0, serverAhead = false;
+      window.FB.collections.forEach(function (c) {
+        serverTotal += server[c];
+        if (server[c] > phone[c]) serverAhead = true;
+      });
+      if (serverTotal > 0 && serverAhead) {
+        /* his real data is on the account and this phone is the emptier one:
+           overwriting would be the one unrecoverable mistake, so offer the way back */
+        openModal('<h3>' + bi('السيرفر فيه بياناتك', 'Your data is on the account') + '</h3>' +
+          '<p class="modal-sub">' + bi('على حسابك: ' + countsPhrase(server) + '. على الموبايل: ' + countsPhrase(phone) + '.',
+            'On your account: ' + countsPhrase(server) + '. On the phone: ' + countsPhrase(phone) + '.') + '</p>' +
+          '<div class="hint" style="margin-bottom:10px">' + bi('الخطوة دي مش بتكتب حاجة على حسابك. بتنزّل اللي عليه وتضيفه على اللي على الموبايل، ومش بتمسح أي حاجة.',
+            'This step writes nothing to your account. It brings down what is there and adds it to the phone, and deletes nothing.') + '</div>' +
+          '<div class="modal-actions"><button class="btn btn-outline" data-action="close-modal">' + bi('إلغاء', 'Cancel') + '</button>' +
+          '<button class="btn btn-primary" data-action="fb-download-confirm">' + bi('نزّل على الموبايل', 'Bring it down') + '</button></div>');
         render();
         return;
       }
+      doMigrate(f, remote);
+    }).catch(function (e) {
+      ui.migrating = false;
+      ui.migrationNote = '';
+      var raw = (e && e.message) ? e.message : String(e);
+      showError(bi('مش قادر أقرأ اللي على السيرفر', "Couldn't read the account"), raw,
+        bi('بياناتك على الموبايل زي ما هي. جرّب تاني.', 'What is on the phone is untouched. Try again.'));
+      render();
+    });
+  }
+
+  /** Brings the account's rows down onto this phone and switches the app to it. */
+  function doDownload(f) {
+    closeModal();
+    if (!f || !f.accessToken || !f.userId) { showError(bi('سجّل الدخول لـ Firebase الأول', 'Sign in to Firebase first'), 'no Firebase session'); return; }
+    ui.migrating = true;
+    ui.migrationNote = bi('بنزّل بياناتك من السيرفر…', 'Bringing your data down…');
+    render();
+    fbTokenNow().then(function (t) {
+      if (!t) throw new Error('signed_out');
+      return window.FB.pullAll(f.userId, t);
+    }).then(function (remote) {
+      var res = window.SB.mergeAll(S, remote);
       var sy = syncState();
       sy.engine = 'firebase';
       sy.email = f.email;
@@ -2925,16 +3004,94 @@
       sy.expiresAt = f.expiresAt;
       sy.fbSession = null;
       sy.migratedAt = new Date().toISOString();
-      sy.migrationResult = { counts: counts, fromOldServer: fromOld, oldCounts: oldCounts };
+      sy.migrationResult = { direction: 'down', counts: serverCounts(remote) };
+      sy.lastError = null;
+      Store.save();
+      ui.migrating = false;
+      ui.migrationNote = '';
+      clearError();
+      render();
+      toast(bi('نزلت ' + (res.added || 0) + ' دعوة و' + (res.companies || 0) + ' شركة من حسابك',
+        (res.added || 0) + ' invitations and ' + (res.companies || 0) + ' companies came down from the account'));
+    }).catch(function (e) {
+      ui.migrating = false;
+      ui.migrationNote = '';
+      var raw = (e && e.message) ? e.message : String(e);
+      showError(bi('التنزيل وقف', 'The download stopped'), raw,
+        bi('بياناتك على الموبايل زي ما هي، والتطبيق لسه على حاله. جرّب تاني.',
+          'What is on the phone is untouched and the app has not changed. Try again.'));
+      render();
+    });
+  }
+
+  /** Writes the phone's rows up, waits for all of them, reads them back, and only
+      then switches the app over. One press: no pressing it again to watch numbers
+      crawl up. */
+  function doMigrate(f, remoteBefore) {
+    ui.migrating = true;
+    ui.migrationNote = bi('بكتب بياناتك على السيرفر…', 'Writing your data to the account…');
+    render();
+    var seed = pickSeed(remoteBefore || {});
+    var rows = window.SB.planPush(S, { uid: seed });
+    var plannedOf = {};
+    var plannedCount = {};
+    window.FB.collections.forEach(function (c) {
+      plannedCount[c] = (rows[c] || []).length;
+      (rows[c] || []).forEach(function (row) { plannedOf[String(row.id)] = c; });
+    });
+    var token = '';
+    fbTokenNow().then(function (t) {
+      if (!t) throw new Error('signed_out');
+      token = t;
+      return window.FB.pushRows(f.userId, rows, t);
+    }).then(function () {
+      ui.migrationNote = bi('بتأكد إن كل صف وصل…', 'Checking that every row arrived…');
+      render();
+      return window.FB.pullAll(f.userId, token);
+    }).then(function (remoteFb) {
+      var got = {};
+      window.FB.collections.forEach(function (c) {
+        ((remoteFb && remoteFb[c]) || []).forEach(function (r) { if (r && r.id) got[String(r.id)] = 1; });
+      });
+      var missing = {};
+      Object.keys(plannedOf).forEach(function (id) {
+        if (!got[id]) missing[plannedOf[id]] = (missing[plannedOf[id]] || 0) + 1;
+      });
+      var server = serverCounts(remoteFb);
+      ui.migrating = false;
+      ui.migrationNote = '';
+      if (Object.keys(missing).length) {
+        var line = Object.keys(missing).map(function (c) { return c + ' ' + missing[c]; }).join('، ');
+        showError(bi('النقل مش مكتمل — التطبيق لسه على السيرفر القديم', 'The move is incomplete - the app is still on the old server'),
+          'missing ' + line + ' | phone ' + countsPhrase(plannedCount) + ' | server ' + countsPhrase(server),
+          bi('مفيش حاجة ضاعت: بياناتك على الموبايل زي ما هي. اضغط الزرار تاني — النقل بيكمّل من حيث وقف، ونفس الصفوف بتتحدّث مش بتتكرر.',
+            'Nothing is lost: your rows on the phone are untouched. Press the button again - the move continues where it stopped and the same rows are updated, not duplicated.'));
+        render();
+        return;
+      }
+      var extras = 0;
+      window.FB.collections.forEach(function (c) {
+        ((remoteFb && remoteFb[c]) || []).forEach(function (r) { if (r && r.id && !plannedOf[String(r.id)]) extras++; });
+      });
+      var sy = syncState();
+      sy.engine = 'firebase';
+      sy.email = f.email;
+      sy.userId = f.userId;
+      sy.accessToken = f.accessToken;
+      sy.refreshToken = f.refreshToken;
+      sy.expiresAt = f.expiresAt;
+      sy.fbSession = null;
+      sy.migratedAt = new Date().toISOString();
+      sy.migrationResult = { direction: 'up', counts: plannedCount, extras: extras };
       sy.lastError = null;
       sy.lastSyncAt = new Date().toISOString();
       Store.save();
       clearError();
       render();
-      var inv = counts.invitations ? counts.invitations.got : 0;
-      var comp = counts.companies ? counts.companies.got : 0;
-      toast(bi('اتنقلت ' + inv + ' دعوة و' + comp + ' شركة على Firebase',
-        'Moved ' + inv + ' invitations and ' + comp + ' companies to Firebase'));
+      var inv = plannedCount.invitations || 0;
+      var comp = plannedCount.companies || 0;
+      toast(bi('اتنقلت ' + inv + ' دعوة و' + comp + ' شركة على السيرفر',
+        'Moved ' + inv + ' invitations and ' + comp + ' companies to the account'));
     }).catch(function (e) {
       ui.migrating = false;
       ui.migrationNote = '';
@@ -3507,7 +3664,15 @@
     var el = ev.target.closest('[data-action]');
     if (!el) return;
     var action = el.getAttribute('data-action');
-    if (el.classList.contains('modal-backdrop')) { closeModal(); return; }
+    /* A tap on the sheet itself - a label, an input, a native picker - is not a
+       tap on the dark area behind it. Without this the nearest [data-action] above
+       any field is the backdrop, so tapping a field closed the sheet and threw the
+       screen away under his finger. */
+    if (el.classList.contains('modal-backdrop')) {
+      if (ev.target.closest && ev.target.closest('.modal')) return;
+      closeModal();
+      return;
+    }
     if (action === 'close-modal') { closeModal(); return; }
     if (action === 'nav') { nav(el.getAttribute('data-view')); return; }
     if (action === 'sb-signup' || action === 'sb-signin') {
@@ -3913,7 +4078,8 @@
       toast(bi('خرجت من Firebase', 'Signed out of Firebase'));
       return;
     }
-    if (action === 'fb-migrate') { migrateToFirebase(); return; }
+    if (action === 'fb-migrate') { fbCompare(); return; }
+    if (action === 'fb-download-confirm') { doDownload(fbSession()); return; }
     if (action === 'company-up' || action === 'company-down') {
       var cname = el.getAttribute('data-name');
       var moved = Core.moveCompany(data(), cname, action === 'company-up' ? -1 : 1);
@@ -3921,6 +4087,7 @@
       return;
     }
     if (action === 'close-error') { clearError(); return; }
+    if (action === 'auth-browser-retry') { doSignInBrowser(lastAuthEmail); return; }
     if (action === 'drive-backup-now') { driveBackupNow(); return; }
     if (action === 'backups-refresh') { refreshDriveBackups(); return; }
     if (action === 'export-csv') { exportCsv(); return; }
@@ -4023,6 +4190,7 @@
      answer never arrives the app must say so instead of sitting on the sign-in
      card as if nothing happened. */
   var authWatchdog = null;
+  var lastAuthEmail = null;
   function armAuthWatchdog() {
     disarmAuthWatchdog();
     authWatchdog = setTimeout(function () {
@@ -4041,9 +4209,21 @@
   function doSignIn(email) {
     closeModal();
     if (!Bridge || !Bridge.signIn) { toast('تسجيل الدخول مش متاح في النسخة دي'); return; }
+    lastAuthEmail = email || null;
     toast('بجاري تسجيل الدخول...');
     armAuthWatchdog();
     Bridge.signIn(email || null);
+  }
+
+  /* The in-app sheet could not finish, so the consent opens in the phone's browser,
+     where Google shows the Drive permission itself and he grants it directly. */
+  function doSignInBrowser(email) {
+    clearError();
+    if (!Bridge || !Bridge.signInBrowser) { toast('تسجيل الدخول مش متاح في النسخة دي'); return; }
+    lastAuthEmail = email || lastAuthEmail;
+    toast('بنكمّل تسجيل الدخول في المتصفح...');
+    armAuthWatchdog();
+    Bridge.signInBrowser(lastAuthEmail || null);
   }
 
   window.onAuthResult = function (email, error, reason) {
@@ -4056,16 +4236,28 @@
     }
     /* cancelled and failed are different things, and both must be visible after
        he comes back from the browser - a toast alone is easy to miss */
+    var why = String(reason || error || '');
+    var retry = { action: 'auth-browser-retry',
+      label: bi('جرّب تسجيل الدخول من المتصفح', 'Sign in from the browser') };
     if (error === 'cancelled') {
       showError(bi('تسجيل الدخول بجوجل اتلغى', 'The Google sign-in was cancelled'),
         '',
         bi('مفيش حاجة اتغيرت، وبياناتك على الموبايل زي ما هي. جرّب تاني لما تحب.',
           'Nothing changed and what is on the phone is untouched. Try again whenever you like.'));
+    } else if (why.indexOf('needs_consent') === 0) {
+      /* the sheet came back but Google says the Drive permission is still not granted */
+      showAuthFailure(
+        bi('جوجل ما ادّاش صلاحية Drive', "Google didn't grant the Drive permission"),
+        why,
+        bi('صلاحية Drive هي اللي بتخلي التطبيق يحفظ نسخة على حسابك. اضغط الزرار اللي تحت — الصلاحية هتفتح في المتصفح وتوافق عليها بنفسك، وبعدها ارجع للتطبيق. بياناتك على الموبايل زي ما هي.',
+          'The Drive permission is what lets the app keep a copy on your account. Press the button below: it opens in the browser so you can grant it yourself, then come back. What is on the phone is untouched.'),
+        retry);
     } else {
-      showError(bi('مش قادر أكمّل تسجيل الدخول بجوجل', "Couldn't finish the Google sign-in"),
-        String(reason || error || ''),
-        bi('جرّب تاني، ولو فضلت المشكلة قوللي الرسالة اللي تحت بالظبط.',
-          'Try again; if it keeps failing, tell me the message underneath.'));
+      showAuthFailure(bi('مش قادر أكمّل تسجيل الدخول بجوجل', "Couldn't finish the Google sign-in"),
+        why,
+        bi('جرّب تاني، ولو فضلت المشكلة ابعتلي الرسالة اللي تحت بالظبط زي ما هي. الزرار اللي تحت بيجرّب من المتصفح بدل الشاشة اللي جوه التطبيق.',
+          'Try again; if it keeps failing send me the message underneath exactly as it is. The button below tries the browser instead of the in-app sheet.'),
+        retry);
     }
     render();
   };

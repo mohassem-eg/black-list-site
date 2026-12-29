@@ -605,3 +605,29 @@ body[data-lang="en"] .brand-mark{display:none}
 .ml-preview-row{border-bottom:1px solid var(--line);padding:7px 2px;font-size:13px}
 .ml-preview-brands{font-size:11.5px;color:var(--muted);margin-top:2px}
 .ml-have{color:var(--teal-dark);font-size:11px;font-weight:700}
+
+/* the way out of a failed Google sign-in: the button sits under the reason */
+.err-act { margin-top: 10px; }
+
+/* قائمة الشهر: the company the drug belongs to, and the quick picks in the sheet */
+.ml-company { display: block; margin-top: 2px; font-size: 11.5px; color: #64748b; }
+.ml-company-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 10px; }
+.ml-chip-pick { cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; }
+
+/* قائمة الشهر: big cards, the base-list picker, and the empty state that is a
+   way in rather than a dead end */
+.ml-primary { padding: 14px 16px; font-size: 15px; font-weight: 700; }
+.ml-card { padding: 14px 14px 12px; margin-bottom: 10px; }
+.ml-names b { font-size: 17px; }
+.ml-chip { font-size: 13px; padding: 5px 9px; }
+.ml-empty-card { padding: 18px 14px; text-align: center; }
+.ml-empty-card b { font-size: 16px; display: block; margin-bottom: 6px; }
+.ml-empty-card .sub { margin: 0 0 12px; font-size: 12.5px; color: #64748b; line-height: 1.7; }
+.ml-order { display: inline-flex; flex-direction: column; gap: 2px; margin-right: 4px; }
+.ml-order .ml-tool { line-height: 1; }
+.ml-pick-list { max-height: 46vh; overflow: auto; margin: 4px -2px 8px; }
+.ml-pick-row { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid #eef2f7; }
+.ml-pick-row:last-child { border-bottom: 0; }
+.ml-pick-name { flex: 1; min-width: 0; }
+.ml-pick-name b { font-size: 15px; }
+.ml-pick-brands { display: block; font-size: 11.5px; color: #64748b; margin-top: 2px; }

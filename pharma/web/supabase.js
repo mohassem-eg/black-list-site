@@ -97,9 +97,14 @@
 
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  /** The server row id for one local record. Same arguments, same uuid, always. */
+  /** The server row id for one local record. Same arguments, same uuid, always.
+      A record that came down from the server already carries its own uuid, and
+      that id is kept: hashing it again would make the same row land on a second
+      document every time it is pulled and pushed back. */
   function remoteId(kind, userId, local) {
-    return uuidFor(userId + '|' + kind + '|' + String(local === undefined ? '' : local));
+    var s = String(local === undefined ? '' : local);
+    if (UUID_RE.test(s)) return s;
+    return uuidFor(userId + '|' + kind + '|' + s);
   }
 
   function companyUuid(userId, name) { return remoteId('co', userId, String(name || '').trim().toLowerCase()); }
@@ -153,7 +158,11 @@
   }
 
   function planPush(state, opts) {
-    var userId = uidOf(state);
+    /* opts.uid lets the caller build the rows for a session the phone is not on
+       yet (the move to Firebase), and lets it count the rows with a throwaway
+       seed: without a uid the plan comes back empty, which once made an empty
+       plan look like an empty phone. */
+    var userId = (opts && opts.uid !== undefined && opts.uid !== null) ? String(opts.uid) : uidOf(state);
     var pid = state.activeProfileId;
     var d = (state.data && state.data[pid]) || {};
     var out = { companies: [], invitations: [], products: [], reps: [], sponsorships: [], upcoming: [], photos: [] };

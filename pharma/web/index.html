@@ -4,46 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<title>دعوات شركات الأدوية | Pharma Invitations — Web</title>
+<title>دعوات شركات الأدوية | Pharma Invitations</title>
 <link rel="stylesheet" href="styles.css">
 </head>
-<body class="gated">
-<div id="web-gate">
-  <div class="gate-card">
-    <div class="gate-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5"/><path d="m8.5 13 2.4 2.4 4.6-4.8"/>
-      </svg>
-    </div>
-    <h1>دعوات شركات الأدوية</h1>
-    <p class="gate-sub">سجّل دخول بحسابك عشان تشوف دعواتك وشركاتك. مفيش أي بيانات محفوظة في الصفحة نفسها — كل حاجة بتيجي من حسابك.</p>
-    <form id="gate-form" autocomplete="on">
-      <label for="gate-email">الإيميل</label>
-      <input id="gate-email" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
-      <label for="gate-password">الباسورد</label>
-      <input id="gate-password" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••">
-      <div id="gate-error" class="gate-error" role="alert"></div>
-      <button id="gate-submit" type="submit">دخول</button>
-    </form>
-    <p class="gate-foot">نفس الحساب اللي بتستخدمه في التطبيق على الموبايل. اللي تضيفه هناك بيظهر هنا، والعكس.</p>
-  </div>
-</div>
-<style>
-#web-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#0f766e 0%,#0b5d56 100%);padding:18px;font-family:inherit}
-#web-gate .gate-card{background:#fff;border-radius:22px;padding:22px 18px;max-width:420px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.25);text-align:center}
-#web-gate .gate-mark{width:52px;height:52px;border-radius:16px;background:#e6f4f1;color:#0f766e;display:grid;place-items:center;margin:0 auto 10px}
-#web-gate h1{font-size:19px;margin:0 0 6px;color:#0f766e}
-#web-gate .gate-sub{font-size:12.5px;color:#5b6b73;line-height:1.7;margin:0 0 14px}
-#web-gate label{display:block;text-align:right;font-size:12px;font-weight:700;color:#33474f;margin:10px 2px 5px}
-#web-gate input{width:100%;padding:12px 13px;border:1px solid #d7e0e4;border-radius:13px;font-size:15px;box-sizing:border-box;background:#f8fafb}
-#web-gate input:focus{outline:2px solid #0f766e33;border-color:#0f766e}
-#web-gate button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:#0f766e;color:#fff;font-size:15px;font-weight:800}
-#web-gate button[disabled]{opacity:.6}
-#web-gate .gate-error{display:none;margin-top:10px;background:#fdecec;color:#b42318;border-radius:11px;padding:9px 11px;font-size:12.5px;text-align:right}
-#web-gate .gate-foot{font-size:11.5px;color:#7b8b93;margin:14px 0 0;line-height:1.7}
-body.gated #app{display:none}
-</style>
-
+<body>
 <div id="app">
   <header id="topbar">
     <div class="brand">
@@ -125,14 +89,12 @@ body.gated #app{display:none}
 
 </div>
 <div id="modal-root"></div>
-<script src="webbridge.js"></script>
 <script src="core.js"></script>
 <script src="i18n.js"></script>
 <script src="supabase.js"></script>
 <script src="fbconfig.js"></script>
 <script src="firebase.js"></script>
 <script src="app.js"></script>
-<script src="webgate.js"></script>
 <script src="monthly.js"></script>
 </body>
 </html>

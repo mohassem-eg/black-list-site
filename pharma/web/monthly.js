@@ -123,22 +123,50 @@
     return (names[m - 1] || '') + ' ' + parts[0];
   }
 
-  /* Icons are drawn, not typed: an emoji depends on the phone's emoji font and
-     comes out as an empty box on some devices. These are plain SVG shapes, so
-     every item renders the same everywhere. */
-  var ICONS = {
-    iron: '<path d="M12 3s6 6.6 6 10.5A6 6 0 0 1 6 13.5C6 9.6 12 3 12 3z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 2.5 2.5"/>',
-    calcium: '<path d="M9 4h6M12 4v6"/><path d="M8 12a4 4 0 0 0 0 8h8a4 4 0 0 0 0-8z"/><path d="M10 16h4"/>',
-    d: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
-    prenatal: '<path d="M9 3h6v3H9z"/><path d="M9 6v3a4 4 0 0 0-3 3.9V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6.1A4 4 0 0 0 15 9V6"/><path d="M12 12v5"/>',
-    omega: '<path d="M3 12c3-4 6-4 9 0s6 4 9 0"/><circle cx="7" cy="8.5" r="1"/><path d="M17 15.5c1 0 2 .6 2 1.6s-1 1.6-2 1.6-2-.6-2-1.6 1-1.6 2-1.6z"/>',
-    folic: '<path d="M12 21c0-6 3-10 8-11 0 6-3 10-8 11z"/><path d="M12 21C12 15 9 11 4 10c0 6 3 10 8 11z"/><path d="M12 21v-4"/>',
-    other: '<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9 15 15 9"/>'
-  };
-  function iconFor(item) {
-    var shape = ICONS[item.icon] || ICONS.other;
-    return '<svg class="ml-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shape + '</svg>';
+  /* The shape field is gone: he asked for a name in Arabic, a name in English,
+     the brand names under it, and the company it belongs to. Nothing else. */
+  function companyNames() {
+    var d = data() || {};
+    var out = [];
+    (d.companies || []).forEach(function (c) {
+      var n = String((c && c.name) || '').trim();
+      if (n && out.indexOf(n) < 0) out.push(n);
+    });
+    return out.slice(0, 24);
+  }
+
+  var screen = 'month';              /* month | base */
+
+  function brandChips(it, prefix) {
+    var chips = (it.brands || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).map(function (b) {
+      return '<span class="ml-chip">' +
+        '<span class="ml-chip-name" dir="auto">' + esc(b.name) + '</span>' +
+        '<button class="ml-chip-x" data-action="' + prefix + '-del-brand" data-item="' + esc(it.id) + '" data-brand="' + esc(b.id) + '" aria-label="إزالة">×</button>' +
+        (prefix === 'ml' ? '<button class="ml-chip-move" data-action="ml-move-brand" data-item="' + esc(it.id) + '" data-brand="' + esc(b.id) + '" aria-label="نقل">↔</button>' : '') +
+        '</span>';
+    }).join(' ');
+    return chips || '<span class="ml-none">مفيش أسماء تجارية لسه</span>';
+  }
+
+  /* one card per main item: the name, the brand names under it, and the four
+     controls he asked for - add a brand, edit, delete, change the order */
+  function itemCard(it, opts) {
+    var prefix = opts.base ? 'ml-base' : 'ml';
+    var attrs = opts.base ? ' data-ml-master="' + esc(it.id) + '"' : ' data-ml-item="' + esc(it.id) + '"';
+    return '<div class="card ml-card"' + attrs + '>' +
+      '<div class="ml-top">' +
+      (opts.base
+        ? '<span class="ml-order"><button class="ml-tool" data-action="ml-base-up" data-item="' + esc(it.id) + '" aria-label="لتحت">▴</button>' +
+          '<button class="ml-tool" data-action="ml-base-down" data-item="' + esc(it.id) + '" aria-label="لفوق">▾</button></span>'
+        : '<span class="ml-drag" data-action="ml-drag" data-item="' + esc(it.id) + '" aria-label="ترتيب">⠿</span>') +
+      '<div class="ml-names"><b dir="auto">' + esc(it.ar) + '</b>' +
+      (it.company ? '<span class="ml-company" dir="auto">' + esc(it.company) + '</span>' : '') + '</div>' +
+      '<button class="ml-tool" data-action="' + prefix + '-edit-item" data-item="' + esc(it.id) + '" aria-label="تعديل">✎</button>' +
+      '<button class="ml-tool ml-del" data-action="' + prefix + '-del-item" data-item="' + esc(it.id) + '" aria-label="حذف">🗑</button>' +
+      '</div>' +
+      '<div class="ml-chips">' + brandChips(it, prefix) +
+      '<button class="ml-addbrand" data-action="' + prefix + '-add-brand" data-item="' + esc(it.id) + '">+ إضافة اسم تجاري</button>' +
+      '</div></div>';
   }
 
   function view() {
@@ -146,7 +174,10 @@
       pulledFor = uid();
       pull().then(function (changed) { if (changed) render(); });
     }
-    var row = monthRow(false);
+    return screen === 'base' ? viewBase() : viewMonth();
+  }
+
+  function viewMonth() {
     var items = monthItems();
     var key = monthKey();
 
@@ -158,43 +189,97 @@
       '<button class="icon-btn" data-action="month-next" aria-label="الشهر التالي">‹</button>' +
       '</div>' +
       '<div class="ml-headtools">' +
+      '<button class="btn btn-outline btn-sm" data-action="ml-base">القائمة الأساسية</button>' +
       '<button class="btn btn-outline btn-sm" data-action="ml-copy">نسخ الشهر السابق</button>' +
       '<button class="btn btn-outline btn-sm" data-action="ml-empty">ابدأ شهر فاضي</button>' +
       '</div>' +
       '</div></section>';
 
-    var cards = items.length ? items.map(function (it) {
-      var chips = (it.brands || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).map(function (b) {
-        return '<span class="ml-chip">' +
-          '<span class="ml-chip-name" dir="auto">' + esc(b.name) + '</span>' +
-          '<button class="ml-chip-x" data-action="ml-del-brand" data-item="' + esc(it.id) + '" data-brand="' + esc(b.id) + '" aria-label="إزالة">×</button>' +
-          '<button class="ml-chip-move" data-action="ml-move-brand" data-item="' + esc(it.id) + '" data-brand="' + esc(b.id) + '" aria-label="نقل">↔</button>' +
-          '</span>';
-      }).join(' ');
-      return '<div class="card ml-card" data-ml-item="' + esc(it.id) + '">' +
-        '<div class="ml-top">' +
-        '<span class="ml-drag" data-action="ml-drag" data-item="' + esc(it.id) + '" aria-label="ترتيب">⠿</span>' +
-        '<span class="ml-ico">' + iconFor(it) + '</span>' +
-        '<div class="ml-names"><b dir="auto">' + esc(it.ar) + '</b>' + (it.en ? '<span dir="ltr">' + esc(it.en) + '</span>' : '') + '</div>' +
-        '<button class="ml-tool" data-action="ml-edit-item" data-item="' + esc(it.id) + '" aria-label="تعديل">✎</button>' +
-        '<button class="ml-tool ml-del" data-action="ml-del-item" data-item="' + esc(it.id) + '" aria-label="حذف">🗑</button>' +
-        '</div>' +
-        '<div class="ml-chips">' + (chips || '<span class="ml-none">مفيش أسماء تجارية لسه</span>') +
-        '<button class="ml-addbrand" data-action="ml-add-brand" data-item="' + esc(it.id) + '">+ إضافة اسم تجاري</button>' +
-        '</div></div>';
-    }).join('') : '<div class="card"><div class="empty" style="padding:18px 8px"><p>مفيش بنود في الشهر ده لسه</p>' +
-      '<p class="sub">ضيف بند من تحت، أو انسخ الشهر اللي فات</p></div></div>';
+    var cards = items.length
+      ? '<section class="section">' + items.map(function (it) { return itemCard(it, {}); }).join('') + '</section>'
+      : '<section class="section"><div class="card ml-empty-card">' +
+        '<b>لسه مفيش بنود في ' + esc(monthAr(key)) + '</b>' +
+        '<p class="sub">اختار البنود اللي هتشتغل عليها الشهر ده من القائمة الأساسية، أو ضيف بند جديد.</p>' +
+        '</div></section>';
 
-    var addBar = '<button class="btn btn-primary btn-block" style="margin-top:10px" data-action="ml-add-item">+ إضافة بند جديد</button>';
+    var addBar = '<section class="section">' +
+      '<button class="btn btn-primary btn-block ml-primary" data-action="ml-picker">+ إضافة بند من القائمة الأساسية</button>' +
+      '</section>';
 
-    return head + '<section class="section">' + cards + addBar + '</section>';
+    return head + cards + addBar;
+  }
+
+  function viewBase() {
+    var items = masterItems();
+    var head = '<section class="section"><div class="card ml-head">' +
+      '<div class="ml-monthrow">' +
+      '<button class="icon-btn" data-action="ml-back" aria-label="رجوع">›</button>' +
+      '<div class="ml-month">القائمة الأساسية</div>' +
+      '<span style="width:32px"></span>' +
+      '</div>' +
+      '<p class="sub" style="margin:0;text-align:center">البنود دي بتفضل معاك كل شهر. كل شهر بياخد منها اللي تختاره.</p>' +
+      '</div></section>';
+
+    var cards = items.length
+      ? '<section class="section">' + items.map(function (it) { return itemCard(it, { base: true }); }).join('') + '</section>'
+      : '<section class="section"><div class="card ml-empty-card"><b>القائمة الأساسية فاضية</b>' +
+        '<p class="sub">ضيف البنود اللي بتشتغل عليها مرة واحدة، وبعد كده تختار منها كل شهر.</p></div></section>';
+
+    var addBar = '<section class="section">' +
+      '<button class="btn btn-primary btn-block ml-primary" data-action="ml-new-item">+ بند جديد في القائمة الأساسية</button>' +
+      '</section>';
+
+    return head + cards + addBar;
+  }
+
+  /* the sheet that puts base-list items into this month */
+  function openPicker() {
+    var row = monthRow(false);
+    var have = {};
+    ((row && row.items) || []).forEach(function (it) {
+      if (it.masterId) have[it.masterId] = 1;
+      if (it.ar) have['n:' + String(it.ar).trim()] = 1;
+    });
+    var all = masterItems();
+    var free = all.filter(function (m) { return !have[m.id] && !have['n:' + String(m.ar).trim()]; });
+    var rows = free.map(function (m) {
+      var names = (m.brands || []).map(function (b) { return b.name; }).join('، ');
+      return '<div class="ml-pick-row"><div class="ml-pick-name"><b dir="auto">' + esc(m.ar) + '</b>' +
+        (names ? '<span class="ml-pick-brands" dir="auto">' + esc(names) + '</span>' : '') + '</div>' +
+        '<button class="btn btn-primary btn-sm" data-action="ml-add-to-month" data-master="' + esc(m.id) + '">أضف</button></div>';
+    }).join('');
+    var body;
+    if (!all.length) body = '<p class="modal-sub">القائمة الأساسية لسه فاضية. ابدأ ببند جديد.</p>';
+    else if (!free.length) body = '<p class="modal-sub">كل بنود القائمة الأساسية موجودة في الشهر ده.</p>';
+    else body = '<div class="ml-pick-list">' + rows + '</div>';
+    api().openModal('<h3>إضافة بند للشهر</h3>' +
+      '<p class="modal-sub">' + esc(monthAr(monthKey())) + ' — اختار من القائمة الأساسية.</p>' + body +
+      '<div class="modal-actions">' +
+      '<button class="btn btn-outline" data-action="ml-new-item">+ بند جديد</button>' +
+      '<button class="btn btn-outline" data-action="close-modal">تمام</button></div>');
+  }
+
+  function addMasterToMonth(mid) {
+    var m = masterItems().filter(function (x) { return x.id === mid; })[0];
+    if (!m) return false;
+    var row = monthRow(true);
+    if (row.items.some(function (x) { return x.masterId === mid || String(x.ar).trim() === String(m.ar).trim(); })) return false;
+    var copy = {
+      id: nid('mo'), masterId: m.id, ar: m.ar, en: m.en || '', icon: m.icon || 'other',
+      company: m.company || '', order: row.items.length, brands: []
+    };
+    (m.brands || []).forEach(function (b, i) { copy.brands.push({ id: nid('br'), name: b.name, order: i }); });
+    row.items.push(copy);
+    touch(row);
+    save(); push();
+    return true;
   }
 
   /* ---------------- actions ---------------- */
 
-  function addItemToMaster(ar, en, icon) {
+  function addItemToMaster(ar, en, icon, company) {
     var master = masterRow();
-    var it = { id: nid('mi'), ar: ar, en: en || '', icon: icon || 'other', order: master.items.length };
+    var it = { id: nid('mi'), ar: ar, en: en || '', icon: icon || 'other', company: company || '', order: master.items.length };
     master.items.push(it);
     touch(master);
     return it;
@@ -204,24 +289,29 @@
     var row = monthRow(true);
     var it = {
       id: nid('mo'), masterId: masterItem.id, ar: masterItem.ar, en: masterItem.en || '',
-      icon: masterItem.icon || 'other', order: row.items.length, brands: []
+      icon: masterItem.icon || 'other', company: masterItem.company || '', order: row.items.length, brands: []
     };
     row.items.push(it);
     touch(row);
     return it;
   }
 
-  function openItemModal(existing, monthItemId) {
-    var it = existing || { ar: '', en: '', icon: 'other' };
-    var icons = [['iron', 'الحديد'], ['calcium', 'الكالسيوم'], ['d', 'فيتامين د'], ['prenatal', 'فيتامينات الحمل'], ['omega', 'أوميجا ٣'], ['folic', 'حمض الفوليك'], ['other', 'حاجة تانية']];
+  /* One name field, whatever language he writes in. target says which copy is
+     being edited: a base-list item, or the month's own copy of it. */
+  function openItemModal(existing, monthItemId, target) {
+    var it = existing || { ar: '', en: '', icon: 'other', company: '' };
+    var names = companyNames();
+    var chips = names.length ? '<div class="ml-company-chips">' + names.map(function (n) {
+      return '<button type="button" class="ml-chip ml-chip-pick" data-action="ml-pick-company" data-name="' + esc(n) + '">' + esc(n) + '</button>';
+    }).join(' ') + '</div>' : '';
     api().openModal('<h3>' + (existing ? 'تعديل البند' : 'بند جديد') + '</h3>' +
-      '<p class="modal-sub">الاسم بالعربي والإنجليزي، وتقدر تختار شكل البند.</p>' +
-      '<div class="field"><label>الاسم بالعربي</label><input type="text" id="ml-ar" value="' + esc(it.ar) + '"></div>' +
-      '<div class="field"><label>الاسم بالإنجليزي (اختياري)</label><input type="text" id="ml-en" dir="ltr" value="' + esc(it.en) + '"></div>' +
-      '<div class="field"><label>الشكل</label><select id="ml-icon">' + icons.map(function (p) {
-        return '<option value="' + p[0] + '"' + (it.icon === p[0] ? ' selected' : '') + '>' + p[1] + '</option>';
-      }).join('') + '</select></div>' +
-      '<div class="modal-actions"><button class="btn btn-primary" data-action="ml-save-item" data-id="' + esc(existing ? existing.id : '') + '" data-month="' + esc(monthItemId || '') + '">حفظ</button>' +
+      '<p class="modal-sub">اسم واحد للبند، والأسماء التجارية بتتحت كل بند.</p>' +
+      '<div class="field"><label>الاسم</label><input type="text" id="ml-ar" dir="auto" value="' + esc(it.ar) + '" placeholder="اكتب الاسم زي ما تحب"></div>' +
+      '<input type="hidden" id="ml-en" value="' + esc(it.en || '') + '">' +
+      '<div class="field"><label>الشركة (اختياري)</label><input type="text" id="ml-company" dir="auto" value="' + esc(it.company || '') + '" placeholder="اسم الشركة"></div>' +
+      chips +
+      '<input type="hidden" id="ml-icon" value="' + esc(it.icon || 'other') + '">' +
+      '<div class="modal-actions"><button class="btn btn-primary" data-action="ml-save-item" data-id="' + esc(existing ? existing.id : '') + '" data-month="' + esc(monthItemId || '') + '" data-target="' + esc(target || (monthItemId ? 'month' : 'base')) + '">حفظ</button>' +
       '<button class="btn btn-outline" data-action="close-modal">إلغاء</button></div>');
   }
 
@@ -229,26 +319,30 @@
     var ar = (document.getElementById('ml-ar') || {}).value || '';
     var en = (document.getElementById('ml-en') || {}).value || '';
     var icon = (document.getElementById('ml-icon') || {}).value || 'other';
+    var company = ((document.getElementById('ml-company') || {}).value || '').trim();
     if (!ar.trim()) { api().toast('اكتب اسم البند'); return; }
     var btn = document.querySelector('[data-action="ml-save-item"]');
     var id = btn ? btn.getAttribute('data-id') : '';
     var monthId = btn ? btn.getAttribute('data-month') : '';
-    if (id || monthId) {
-      if (id) {
-        var master = masterItems().filter(function (x) { return x.id === id; })[0];
-        if (master) { master.ar = ar.trim(); master.en = en.trim(); master.icon = icon; touch(masterRow()); }
-      }
-      if (monthId) {
-        var row = monthRow(true);
-        var it = row.items.filter(function (x) { return x.id === monthId; })[0];
-        if (it) { it.ar = ar.trim(); it.en = en.trim(); it.icon = icon; touch(row); }
-      }
-      /* the months already made keep their own copy of the name on purpose */
+    var target = btn ? btn.getAttribute('data-target') : '';
+    if (!id && !monthId) {
+      /* a brand new item: it joins the base list and this month together */
+      var made = addItemToMaster(ar.trim(), en.trim(), icon, company);
+      addItemToMonth(made);
+      api().toast('اتضاف للشهر وللقائمة الأساسية');
+      api().closeModal();
+      save(); push(); render();
+      return;
+    }
+    if (target === 'base') {
+      var m0 = masterItems().filter(function (x) { return x.id === id; })[0];
+      if (m0) { m0.ar = ar.trim(); m0.en = en.trim(); m0.icon = icon; m0.company = company; touch(masterRow()); }
+      api().toast('اتعدل في القائمة الأساسية');
+    } else if (target === 'month') {
+      var row0 = monthRow(true);
+      var it0 = row0.items.filter(function (x) { return x.id === monthId; })[0];
+      if (it0) { it0.ar = ar.trim(); it0.en = en.trim(); it0.icon = icon; it0.company = company; touch(row0); }
       api().toast('اتعدل');
-    } else {
-      var it = addItemToMaster(ar.trim(), en.trim(), icon);
-      addItemToMonth(it);
-      api().toast('اتضاف للشهر');
     }
     api().closeModal();
     save(); push(); render();
@@ -328,6 +422,75 @@
     row.items.forEach(function (x, i) { x.order = i; });
     touch(row);
     api().closeModal();
+    save(); push(); render();
+  }
+
+  /* ---------------- the base list ---------------- */
+
+  function masterItemById(id) {
+    return masterItems().filter(function (x) { return x.id === id; })[0];
+  }
+
+  function openBaseBrandModal(masterId) {
+    var m = masterItemById(masterId);
+    if (!m) return;
+    api().openModal('<h3>اسم تجاري جديد</h3><p class="modal-sub">' + esc(m.ar) + ' — بيتحفظ في القائمة الأساسية، وكل شهر جديد ياخده معاه.</p>' +
+      '<div class="field"><label>الاسم التجاري</label><input type="text" id="ml-brand" placeholder="مثال: Feroglobin"></div>' +
+      '<div class="modal-actions"><button class="btn btn-primary" data-action="ml-base-save-brand" data-item="' + esc(masterId) + '">حفظ</button>' +
+      '<button class="btn btn-outline" data-action="close-modal">إلغاء</button></div>');
+    setTimeout(function () { var el = document.getElementById('ml-brand'); if (el) el.focus(); }, 60);
+  }
+
+  function saveBaseBrand(masterId) {
+    var name = ((document.getElementById('ml-brand') || {}).value || '').trim();
+    if (!name) { api().toast('اكتب الاسم التجاري'); return; }
+    var m = masterItemById(masterId);
+    if (!m) return;
+    m.brands = m.brands || [];
+    if (m.brands.some(function (b) { return String(b.name).toLowerCase() === name.toLowerCase(); })) {
+      api().toast('الاسم ده موجود خلاص');
+      return;
+    }
+    m.brands.push({ id: nid('mb'), name: name, order: m.brands.length });
+    touch(masterRow());
+    api().closeModal();
+    save(); push(); render();
+  }
+
+  function confirmDeleteBase(masterId) {
+    var m = masterItemById(masterId);
+    if (!m) return;
+    var inMonths = (data().monthly || []).filter(function (r) {
+      return (r.items || []).some(function (x) { return x.masterId === masterId; });
+    }).length;
+    api().openModal('<h3>حذف ' + esc(m.ar) + ' من القائمة الأساسية؟</h3>' +
+      '<p class="modal-sub">هيتشال من القائمة الأساسية' +
+      (inMonths ? '، والشهور اللي فيها البند هتفضل زي ما هي (' + inMonths + ' شهر).' : '، والشهور التانية مش هتتغير.') + '</p>' +
+      '<div class="modal-actions"><button class="btn btn-primary" style="background:var(--red);border-color:var(--red)" data-action="ml-base-do-del" data-item="' + esc(masterId) + '">امسح</button>' +
+      '<button class="btn btn-outline" data-action="close-modal">إلغاء</button></div>');
+  }
+
+  function deleteFromBase(masterId) {
+    var row = masterRow();
+    row.items = row.items.filter(function (x) { return x.id !== masterId; });
+    row.items.forEach(function (x, i) { x.order = i; });
+    touch(row);
+    api().closeModal();
+    save(); push(); render();
+  }
+
+  /* up and down: the same result as dragging, and it works on a phone without a
+     long press */
+  function moveBase(masterId, dir) {
+    var row = masterRow();
+    row.items.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    var i = row.items.findIndex(function (x) { return x.id === masterId; });
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= row.items.length) return;
+    var moved = row.items.splice(i, 1)[0];
+    row.items.splice(j, 0, moved);
+    row.items.forEach(function (x, k) { x.order = k; });
+    touch(row);
     save(); push(); render();
   }
 
@@ -449,16 +612,52 @@
     if (!el) return;
     var a = el.getAttribute('data-action');
     var item = el.getAttribute('data-item');
-    if (a === 'ml-add-item') { openItemModal(null, null); e.preventDefault(); return; }
+    if (a === 'ml-picker') { openPicker(); e.preventDefault(); return; }
+    if (a === 'ml-base') { screen = 'base'; render(); return; }
+    if (a === 'ml-back') { screen = 'month'; render(); return; }
+    if (a === 'ml-add-to-month') {
+      var ok = addMasterToMonth(el.getAttribute('data-master'));
+      api().toast(ok ? 'اتضاف للشهر' : 'البند موجود في الشهر خلاص');
+      render();
+      openPicker();
+      return;
+    }
+    if (a === 'ml-new-item') { openItemModal(null, null, 'base'); return; }
+    if (a === 'ml-add-item') { openItemModal(null, null, 'base'); e.preventDefault(); return; }
     if (a === 'ml-edit-item') {
       var monthItem = monthItems().filter(function (y) { return y.id === item; })[0];
       if (!monthItem) return;
-      var masterItem = masterItems().filter(function (x) { return x.id === monthItem.masterId; })[0] ||
-        { id: '', ar: monthItem.ar, en: monthItem.en, icon: monthItem.icon };
-      openItemModal({ id: masterItem.id, ar: monthItem.ar, en: monthItem.en, icon: monthItem.icon }, monthItem.id);
+      openItemModal({ id: monthItem.id, ar: monthItem.ar, en: monthItem.en, icon: monthItem.icon,
+        company: monthItem.company || '' }, monthItem.id, 'month');
+      return;
+    }
+    if (a === 'ml-base-edit-item') {
+      var mItem = masterItemById(item);
+      if (!mItem) return;
+      openItemModal({ id: mItem.id, ar: mItem.ar, en: mItem.en, icon: mItem.icon, company: mItem.company || '' }, '', 'base');
+      return;
+    }
+    if (a === 'ml-base-del-item') { confirmDeleteBase(item); return; }
+    if (a === 'ml-base-do-del') { deleteFromBase(item); return; }
+    if (a === 'ml-base-up') { moveBase(item, -1); return; }
+    if (a === 'ml-base-down') { moveBase(item, 1); return; }
+    if (a === 'ml-base-add-brand') { openBaseBrandModal(item); return; }
+    if (a === 'ml-base-save-brand') { saveBaseBrand(item); return; }
+    if (a === 'ml-base-del-brand') {
+      var mrow = masterRow();
+      var mi = mrow.items.filter(function (x) { return x.id === item; })[0];
+      if (mi) {
+        mi.brands = (mi.brands || []).filter(function (b) { return b.id !== el.getAttribute('data-brand'); });
+        touch(mrow); save(); push(); render();
+      }
       return;
     }
     if (a === 'ml-save-item') { saveItem(); return; }
+    if (a === 'ml-pick-company') {
+      var box = document.getElementById('ml-company');
+      if (box) { box.value = el.getAttribute('data-name') || ''; box.focus(); }
+      return;
+    }
     if (a === 'ml-add-brand') { openBrandModal(item); return; }
     if (a === 'ml-save-brand') { saveBrand(item); return; }
     if (a === 'ml-del-brand') {

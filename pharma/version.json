@@ -1,8 +1,8 @@
 {
-  "versionCode": 53,
-  "versionName": "1.48",
-  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.48.apk",
-  "fileName": "Pharma-Invitations-1.48.apk",
-  "sizeBytes": 2414725,
-  "notes": "تسجيل الدخول بجوجل بقى على نفس مشروع التطبيق (assem-apps) بنفس اسم الحزمة والبصمة، فالموافقة بقت تتقبل. ولو حصل أي خطأ بيظهر بالعربي."
+  "versionName": "1.49",
+  "versionCode": 54,
+  "sizeBytes": 2420045,
+  "sha256": "f0de9ee70c02bbfc71e08936e43eb01170588869d996a423d5502fca47a17b4b",
+  "apk": "apk/Pharma-Invitations-1.49.apk",
+  "publishedAt": "2026-12-29T15:51:10Z"
 }
