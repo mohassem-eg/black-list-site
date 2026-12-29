@@ -1,15 +1,15 @@
 {
   "personal": {
-    "versionCode": 25,
-    "versionName": "1.24",
+    "versionCode": 26,
+    "versionName": "1.25",
     "mode": "manual",
-    "note": "نسخة الموبايل بقت تلقائية بالكامل من غير زرار، والرجوع بس هو الزرار. وقسم النسخ اتظبط: نسخة على الموبايل، نسخة في حسابك، وملف."
+    "note": "نسخة جديدة: زرار الحفظ مبقاش يقبل دوسة مكررة، وصفحة الموقع بقى فيها زرار تنزيل بيجيب آخر نسخة لوحده."
   },
   "public": {
-    "versionCode": 25,
-    "versionName": "1.24",
+    "versionCode": 26,
+    "versionName": "1.25",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.24.apk",
-    "note": "نسخة الموبايل بقت تلقائية بالكامل من غير زرار، والرجوع بس هو الزرار. وقسم النسخ اتظبط: نسخة على الموبايل، نسخة في حسابك، وملف."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.25.apk",
+    "note": "نسخة جديدة: زرار الحفظ مبقاش يقبل دوسة مكررة، وصفحة الموقع بقى فيها زرار تنزيل بيجيب آخر نسخة لوحده."
   }
 }
