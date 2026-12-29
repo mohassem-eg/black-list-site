@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 39,
-    "versionName": "1.38",
+    "versionCode": 44,
+    "versionName": "1.43",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.38.apk",
-    "note": "نسخة 1.38: «إضافة منتج» بقى بيفتح شاشة المنتج من صفحة المحل، والقوائم بقت بتفلتر على مستوى المنتج. النسخة المنشورة دي مفيهاش أي بيانات — بياناتك على تليفونك زي ما هي."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.43.apk",
+    "note": "نسخة 1.43: كل زرار في التطبيق بقى مربوط لوحده، ولو الصفحة ما اشتغلتش صح هيظهر شريط أحمر بالمشكلة بالعربي بدل ما الأزرار تبقى ميتة وخلاص. «إضافة منتج» شغال من الكارت ومن صفحة المحل. النسخة المنشورة مفيهاش أي بيانات — بياناتك على تليفونك زي ما هي."
   },
   "public": {
-    "versionCode": 39,
-    "versionName": "1.38",
+    "versionCode": 44,
+    "versionName": "1.43",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.38.apk",
-    "note": "نسخة 1.38: «إضافة منتج» شغال من صفحة المحل، والقائمة السوداء بتعرض منتجاتها السودا بس والبيضاء منتجاتها البيضا بس، وصفحة المحل بتعرض الاتنين تحت عنوانين."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.43.apk",
+    "note": "نسخة 1.43: كل زرار مربوط لوحده، ولو الصفحة ما اشتغلتش صح هيظهر شريط أحمر بالمشكلة بالعربي. «إضافة منتج» من الكارت ومن صفحة المحل، وتسجيل الدخول بقى بيفتح شاشة اختيار حساب جوجل على طول."
   }
 }
