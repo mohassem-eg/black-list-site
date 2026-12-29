@@ -160,6 +160,7 @@
           '<button class="ml-tool" data-action="ml-base-down" data-item="' + esc(it.id) + '" aria-label="لفوق">▾</button></span>'
         : '<span class="ml-drag" data-action="ml-drag" data-item="' + esc(it.id) + '" aria-label="ترتيب">⠿</span>') +
       '<div class="ml-names"><b dir="auto">' + esc(it.ar) + '</b>' +
+      (it.free ? '<span class="ml-free-tag">بند حر في الشهر ده</span>' : '') +
       (it.company ? '<span class="ml-company" dir="auto">' + esc(it.company) + '</span>' : '') + '</div>' +
       '<button class="ml-tool" data-action="' + prefix + '-edit-item" data-item="' + esc(it.id) + '" aria-label="تعديل">✎</button>' +
       '<button class="ml-tool ml-del" data-action="' + prefix + '-del-item" data-item="' + esc(it.id) + '" aria-label="حذف">🗑</button>' +
@@ -167,6 +168,33 @@
       '<div class="ml-chips">' + brandChips(it, prefix) +
       '<button class="ml-addbrand" data-action="' + prefix + '-add-brand" data-item="' + esc(it.id) + '">+ إضافة اسم تجاري</button>' +
       '</div></div>';
+  }
+
+  /* A pin made on المنتجات belongs in قائمة الشهر for every month the pin runs.
+     Pins made before the two agreed are brought in once, for whichever of their
+     months he opens; a pinned item he removed by hand is remembered so opening
+     the month again does not put it back. */
+  function pinTag(key, company, product) {
+    return key + '|' + String(company || '') + '|' + String(product || '');
+  }
+  function adoptPins() {
+    var d = data();
+    if (!(d.pins || []).length) return false;
+    var y = Math.floor(api().ui.month / 100), m = api().ui.month % 100;
+    var key = monthKey();
+    if (!Array.isArray(d.pinsAdopted)) d.pinsAdopted = [];
+    var covering = (window.Core && Core.pinsForMonth) ? Core.pinsForMonth(d, y, m) : [];
+    var changed = false;
+    covering.forEach(function (p) {
+      if (!p) return;
+      var tag = pinTag(key, p.company, p.product);
+      if (d.pinsAdopted.indexOf(tag) >= 0) return;
+      d.pinsAdopted.push(tag);
+      changed = true;
+      addPinned(p.product, p.company, y, m, 1);
+    });
+    if (changed) save();
+    return changed;
   }
 
   function view() {
@@ -178,6 +206,7 @@
   }
 
   function viewMonth() {
+    adoptPins();
     var items = monthItems();
     var key = monthKey();
 
@@ -203,7 +232,7 @@
         '</div></section>';
 
     var addBar = '<section class="section">' +
-      '<button class="btn btn-primary btn-block ml-primary" data-action="ml-picker">+ إضافة بند من القائمة الأساسية</button>' +
+      '<button class="btn btn-primary btn-block ml-primary" data-action="ml-picker">+ إضافة بند</button>' +
       '</section>';
 
     return head + cards + addBar;
@@ -255,7 +284,8 @@
     api().openModal('<h3>إضافة بند للشهر</h3>' +
       '<p class="modal-sub">' + esc(monthAr(monthKey())) + ' — اختار من القائمة الأساسية.</p>' + body +
       '<div class="modal-actions">' +
-      '<button class="btn btn-outline" data-action="ml-new-item">+ بند جديد</button>' +
+      '<button class="btn btn-outline" data-action="ml-new-free">+ بند حر في الشهر ده</button>' +
+      '<button class="btn btn-outline" data-action="ml-new-item">+ بند في القائمة الأساسية</button>' +
       '<button class="btn btn-outline" data-action="close-modal">تمام</button></div>');
   }
 
@@ -326,6 +356,19 @@
     var monthId = btn ? btn.getAttribute('data-month') : '';
     var target = btn ? btn.getAttribute('data-target') : '';
     if (!id && !monthId) {
+      if (target === 'free') {
+        /* his own typed item, in this month's list only - no base list, no company */
+        var rowF = monthRow(true);
+        rowF.items.push({
+          id: nid('mo'), masterId: '', ar: ar.trim(), en: en.trim(), icon: icon,
+          company: company, order: rowF.items.length, brands: [], free: true
+        });
+        touch(rowF);
+        api().toast('اتضاف للشهر ده بس');
+        api().closeModal();
+        save(); push(); render();
+        return;
+      }
       /* a brand new item: it joins the base list and this month together */
       var made = addItemToMaster(ar.trim(), en.trim(), icon, company);
       addItemToMonth(made);
@@ -418,6 +461,13 @@
 
   function deleteItemFromMonth(itemId) {
     var row = monthRow(true);
+    var gone = (row.items || []).filter(function (x) { return x.id === itemId; })[0];
+    if (gone && gone.fromPin) {
+      var d = data();
+      if (!Array.isArray(d.pinsAdopted)) d.pinsAdopted = [];
+      var tag = pinTag(monthKey(), gone.fromPin.company, gone.fromPin.product);
+      if (d.pinsAdopted.indexOf(tag) < 0) d.pinsAdopted.push(tag);
+    }
     row.items = row.items.filter(function (x) { return x.id !== itemId; });
     row.items.forEach(function (x, i) { x.order = i; });
     touch(row);
@@ -623,6 +673,7 @@
       return;
     }
     if (a === 'ml-new-item') { openItemModal(null, null, 'base'); return; }
+    if (a === 'ml-new-free') { openItemModal(null, null, 'free'); return; }
     if (a === 'ml-add-item') { openItemModal(null, null, 'base'); e.preventDefault(); return; }
     if (a === 'ml-edit-item') {
       var monthItem = monthItems().filter(function (y) { return y.id === item; })[0];
@@ -696,8 +747,70 @@
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
 
+  /* A product pinned on المنتجات belongs in قائمة الشهر for every month its pin
+     runs: the pin and the month list were two separate places, which is why he
+     pinned three products and found the month empty. */
+  function addPinned(product, company, year, month, months) {
+    var name = String(product || '').trim();
+    if (!name) return 0;
+    var maxSpan = (window.Core && Core.PIN_MONTHS_MAX) ? Core.PIN_MONTHS_MAX : 12;
+    var span = Math.max(1, Math.min(maxSpan, parseInt(months, 10) || 1));
+    var d = data();
+    if (!Array.isArray(d.monthly)) d.monthly = [];
+    var added = 0;
+    for (var i = 0; i < span; i++) {
+      var idx = year * 12 + (month - 1) + i;
+      var y = Math.floor(idx / 12), mo = (idx % 12) + 1;
+      var key = y + '-' + (mo < 10 ? '0' + mo : String(mo));
+      var row = d.monthly.filter(function (r) { return r && r.id === key; })[0];
+      if (!row) { row = { id: key, items: [], updatedAt: nowIso() }; d.monthly.push(row); }
+      if (!Array.isArray(row.items)) row.items = [];
+      var exists = row.items.some(function (it) {
+        if (!it) return false;
+        if (it.fromPin) {
+          return String(it.fromPin.product) === name && String(it.fromPin.company || '') === String(company || '');
+        }
+        return String(it.ar || '').trim() === name;
+      });
+      if (exists) continue;
+      row.items.push({
+        id: nid('mo'), masterId: '', ar: name, en: '', icon: 'other',
+        company: String(company || ''), order: row.items.length, brands: [],
+        fromPin: { product: name, company: String(company || ''), year: y, month: mo }
+      });
+      touch(row);
+      added++;
+    }
+    if (added) { save(); push(); }
+    return added;
+  }
+
+  /** Takes it back out of every month that a pin put it in. */
+  function removePinned(product, company) {
+    var name = String(product || '').trim();
+    var d = data();
+    var changed = 0;
+    (d.monthly || []).forEach(function (row) {
+      if (!row || !Array.isArray(row.items)) return;
+      var before = row.items.length;
+      row.items = row.items.filter(function (it) {
+        if (!it || !it.fromPin) return true;
+        return !(String(it.fromPin.product) === name && String(it.fromPin.company || '') === String(company || ''));
+      });
+      if (row.items.length !== before) {
+        row.items.forEach(function (it, i) { it.order = i; });
+        touch(row);
+        changed += before - row.items.length;
+      }
+    });
+    if (changed) { save(); push(); }
+    return changed;
+  }
+
   window.Monthly = {
     view: view,
+    addPinned: addPinned,
+    removePinned: removePinned,
     push: push,
     pull: pull,
     monthItems: monthItems,

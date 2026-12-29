@@ -1,20 +1,20 @@
 {
-  "versionCode": 59,
-  "versionName": "1.54",
-  "sizeBytes": 2431417,
-  "sha256": "2e5b19099d7f774cf93fd60ea7bb3b4c8384935df79666cb19795205569d5b7e",
-  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.54.apk",
-  "fileName": "Pharma-Invitations-1.54.apk",
+  "versionCode": 60,
+  "versionName": "1.55",
+  "sizeBytes": 2433121,
+  "sha256": "802b0ea2dc3eaf5fc46bc374c54ba96f6d0827ba121ddd325caf60ccd2ebed70",
+  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.55.apk",
+  "fileName": "Pharma-Invitations-1.55.apk",
   "variants": {
     "com.myidea.pharma": {
       "package": "com.myidea.pharma",
-      "versionCode": 59,
-      "versionName": "1.54",
-      "sizeBytes": 2431417,
-      "sha256": "2e5b19099d7f774cf93fd60ea7bb3b4c8384935df79666cb19795205569d5b7e",
-      "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.54.apk",
-      "fileName": "Pharma-Invitations-1.54.apk"
+      "versionCode": 60,
+      "versionName": "1.55",
+      "sizeBytes": 2433121,
+      "sha256": "802b0ea2dc3eaf5fc46bc374c54ba96f6d0827ba121ddd325caf60ccd2ebed70",
+      "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.55.apk",
+      "fileName": "Pharma-Invitations-1.55.apk"
     }
   },
-  "publishedAt": "2026-12-29T16:45:07Z"
+  "publishedAt": "2026-12-29T17:37:24Z"
 }

@@ -1131,7 +1131,9 @@
         '<div class="prod-co" dir="auto">' + (x.company ? esc(x.company) : 'بدون شركة') + '</div>' +
         '</div>' +
         (isPinned ? '<span class="prod-pinned">مثبّت ✓</span>' : '') +
-        '<button class="prod-pin" data-action="pin-product" data-company="' + esc(x.company) + '" data-product="' + esc(x.product) + '">ثبّت</button>' +
+        (isPinned
+          ? '<button class="prod-pin prod-unpin" data-action="unpin-product" data-company="' + esc(x.company) + '" data-product="' + esc(x.product) + '">شيل التثبيت</button>'
+          : '<button class="prod-pin" data-action="pin-product" data-company="' + esc(x.company) + '" data-product="' + esc(x.product) + '">ثبّت</button>') +
         '</div>';
     }).join('');
 
@@ -4344,8 +4346,21 @@
       return;
     }
     if (action === 'unpin') {
-      Core.removePin(data(), el.getAttribute('data-id'));
+      var pinId = el.getAttribute('data-id');
+      var pin = (data().pins || []).filter(function (p) { return p.id === pinId; })[0];
+      Core.removePin(data(), pinId);
+      if (pin && window.Monthly && window.Monthly.removePinned) {
+        window.Monthly.removePinned(pin.product, pin.company);
+      }
       Store.save(); render(); toast('تم إزالة المنتج من القائمة'); return;
+    }
+    if (action === 'unpin-product') {
+      var co = el.getAttribute('data-company'), pr = el.getAttribute('data-product');
+      var n = Core.removePinsFor(data(), co, pr);
+      if (window.Monthly && window.Monthly.removePinned) window.Monthly.removePinned(pr, co);
+      Store.save(); render();
+      toast(n ? 'اتشال التثبيت' : 'المنتج مش مثبت');
+      return;
     }
     if (action === 'toggle-lang') {
       var d2 = data();
@@ -4410,7 +4425,14 @@
       var m2 = parseInt(document.getElementById('pin-month').value, 10);
       var res = Core.pinProduct(data(), el.getAttribute('data-company'), el.getAttribute('data-product'), y2, m2, ui.pinMonths || 1);
       if (!res.ok) { toast(res.errors.indexOf('duplicate') >= 0 ? 'المنتج مثبت في الشهر ده بالفعل' : 'مش قادر أثبّت المنتج'); return; }
-      Store.save(); closeModal(); render(); toast('تم التثبيت في ' + MONTHS_AR[m2 - 1] + ' ' + y2); return;
+      Store.save();
+      /* the pin and قائمة الشهر are the same list to him: the product goes into that
+         month as an item so the two screens agree */
+      if (window.Monthly && window.Monthly.addPinned) {
+        window.Monthly.addPinned(el.getAttribute('data-product'), el.getAttribute('data-company'), y2, m2,
+          (res.pin && res.pin.months) || ui.pinMonths || 1);
+      }
+      closeModal(); render(); toast('تم التثبيت في ' + MONTHS_AR[m2 - 1] + ' ' + y2 + '، وبقى في قائمة الشهر'); return;
     }
     if (action === 'new-future') { ui.futureDraft = null; go('future/new'); return; }
     if (action === 'edit-future') { ui.futureDraft = null; go('future/' + el.getAttribute('data-id')); return; }

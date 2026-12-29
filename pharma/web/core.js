@@ -894,6 +894,15 @@
     return before !== data.pins.length;
   }
 
+  /** Removes every pin for one product of one company, whatever its months. */
+  function removePinsFor(data, companyName, product) {
+    var before = (data.pins || []).length;
+    data.pins = (data.pins || []).filter(function (p) {
+      return !(str(p.company).toLowerCase() === str(companyName).toLowerCase() && str(p.product) === str(product));
+    });
+    return before - data.pins.length;
+  }
+
   function pinsForMonth(data, year, month) {
     var idx = monthIndex(year, month);
     return (data.pins || []).filter(function (p) {
@@ -1129,6 +1138,7 @@
     companiesSummary: companiesSummary,
     dashboard: dashboard,
     pinProduct: pinProduct,
+    removePinsFor: removePinsFor,
     removePin: removePin,
     pinsForMonth: pinsForMonth,
     pinSpan: pinSpan,

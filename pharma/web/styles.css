@@ -657,3 +657,7 @@ body[data-lang="en"] .brand-mark{display:none}
 
 /* the blue action in an invitation row: another invitation from the same company */
 .inv-actions .add{color:#1d4ed8;background:#e8efff}
+
+/* a typed item that lives only in this month */
+.ml-free-tag{display:block;font-size:10.5px;color:#64748b;margin-top:2px}
+.prod-pin.prod-unpin{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
