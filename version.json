@@ -1,15 +1,15 @@
 {
   "personal": {
-    "versionCode": 38,
-    "versionName": "1.37",
+    "versionCode": 39,
+    "versionName": "1.38",
     "mode": "manual",
-    "note": "نسخة 1.37: المنتج اللي من غير تقييم بقى مكتوب عليه «بدون تقييم» زي المحل بالظبط."
+    "note": "نسخة 1.38: «إضافة منتج» بقى بيفتح شاشة المنتج من صفحة المحل، والقوائم بقت بتفلتر على مستوى المنتج، والتحديثات الجديدة بقت تيجي لوحدها من مجلد Drive اللي بتختاره. النسخة دي هتوصلك من Assem مرة واحدة بس."
   },
   "public": {
-    "versionCode": 38,
-    "versionName": "1.37",
+    "versionCode": 39,
+    "versionName": "1.38",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.37.apk",
-    "note": "نسخة 1.37: المنتج اللي من غير تقييم بقى مكتوب عليه «بدون تقييم» زي المحل بالظبط."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.38.apk",
+    "note": "نسخة 1.38: «إضافة منتج» شغال من صفحة المحل، والقائمة السوداء بتعرض منتجاتها السودا بس والبيضاء منتجاتها البيضا بس، وصفحة المحل بتعرض الاتنين تحت عنوانين."
   }
 }
