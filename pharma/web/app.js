@@ -4019,21 +4019,54 @@
       '<div class="modal-actions"><button class="btn btn-outline" data-action="close-modal">إلغاء</button></div>');
   }
 
+  /* The consent screen is another app: he leaves, grants, and comes back. If the
+     answer never arrives the app must say so instead of sitting on the sign-in
+     card as if nothing happened. */
+  var authWatchdog = null;
+  function armAuthWatchdog() {
+    disarmAuthWatchdog();
+    authWatchdog = setTimeout(function () {
+      authWatchdog = null;
+      showError(bi('تسجيل الدخول بجوجل لسه ما خلصش', 'The Google sign-in did not finish'),
+        'no answer from the consent screen',
+        bi('لو كنت رجعت من المتصفح ولسه شايف الشاشة دي، اضغط «تسجيل الدخول بجوجل» تاني. بياناتك على الموبايل زي ما هي.',
+          'If you came back from the browser and still see this screen, press "Sign in with Google" again. What is on the phone is untouched.'));
+      render();
+    }, window.__authWatchdogMs || 90000);
+  }
+  function disarmAuthWatchdog() {
+    if (authWatchdog) { clearTimeout(authWatchdog); authWatchdog = null; }
+  }
+
   function doSignIn(email) {
     closeModal();
     if (!Bridge || !Bridge.signIn) { toast('تسجيل الدخول مش متاح في النسخة دي'); return; }
     toast('بجاري تسجيل الدخول...');
+    armAuthWatchdog();
     Bridge.signIn(email || null);
   }
 
-  window.onAuthResult = function (email, error) {
+  window.onAuthResult = function (email, error, reason) {
+    disarmAuthWatchdog();
     if (email) {
+      lsSet('pharma.lastDriveError', '');
       render();
       toast('تم تسجيل الدخول: ' + email);
       return;
     }
-    var msg = error === 'cancelled' ? 'اتلغى تسجيل الدخول' : 'مش قادر أسجل الدخول';
-    toast(msg);
+    /* cancelled and failed are different things, and both must be visible after
+       he comes back from the browser - a toast alone is easy to miss */
+    if (error === 'cancelled') {
+      showError(bi('تسجيل الدخول بجوجل اتلغى', 'The Google sign-in was cancelled'),
+        '',
+        bi('مفيش حاجة اتغيرت، وبياناتك على الموبايل زي ما هي. جرّب تاني لما تحب.',
+          'Nothing changed and what is on the phone is untouched. Try again whenever you like.'));
+    } else {
+      showError(bi('مش قادر أكمّل تسجيل الدخول بجوجل', "Couldn't finish the Google sign-in"),
+        String(reason || error || ''),
+        bi('جرّب تاني، ولو فضلت المشكلة قوللي الرسالة اللي تحت بالظبط.',
+          'Try again; if it keeps failing, tell me the message underneath.'));
+    }
     render();
   };
 

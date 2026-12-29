@@ -1,8 +1,8 @@
 {
-  "versionCode": 50,
-  "versionName": "1.46.1",
-  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.46.1.apk",
-  "fileName": "Pharma-Invitations-1.46.1.apk",
-  "sizeBytes": 2410821,
-  "notes": "إصلاح أيقونات بنود قائمة الشهر: كل بند بقى ليه شكل مرسوم بيظهر على كل الموبايلات، مش رمز ممكن يطلع مربع فاضي."
+  "versionCode": 51,
+  "versionName": "1.46.2",
+  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.46.2.apk",
+  "fileName": "Pharma-Invitations-1.46.2.apk",
+  "sizeBytes": 2411429,
+  "notes": "رجوع تسجيل الدخول من جوجل بقى بيتقال: لو اتلغى أو فشل أو لسه ما وصلش، التطبيق بيقولك بالعربي وبيطمنك إن بياناتك على الموبايل زي ما هي، بدل ما ترجع لشاشة الدخول من غير كلام."
 }
