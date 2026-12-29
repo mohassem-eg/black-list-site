@@ -55,6 +55,15 @@
   .note .body{white-space:pre-wrap;font-size:14.5px;color:#33415c}
   .empty{color:var(--muted);font-size:14px;padding:6px 2px}
   .hidden{display:none !important}
+  .entry{cursor:pointer}
+  .entry:hover{border-color:#c9d3e0}
+  .sheet{position:fixed;inset:0;background:#0b1220aa;display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}
+  .sheet.hidden{display:none}
+  .sheetCard{background:#fff;border-radius:16px;padding:20px 22px;max-width:680px;width:100%;max-height:86vh;overflow:auto}
+  .sheetCard h2{margin:0 0 6px;font-size:20px}
+  .sheetCard .dmeta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+  .sheetCard .dreason{white-space:pre-wrap;font-size:15px;line-height:1.9;color:#33415c;margin:14px 0 0;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .sheetCard .dphoto img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;border:1px solid var(--line);margin-top:12px}
   footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 20px 34px}
   @media (max-width:620px){main{padding:14px}.card{padding:16px}header{padding:12px 14px}}
 </style>
@@ -93,6 +102,16 @@
     </section>
   </div>
 </main>
+
+<div id="entrySheet" class="sheet hidden"><div class="sheetCard">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+    <h2 id="dName"></h2><button class="btn" id="dClose" type="button">رجوع</button>
+  </div>
+  <div class="dmeta" id="dMeta"></div>
+  <div class="dreason" id="dReason"></div>
+  <div class="dphoto hidden" id="dPhotoWrap"><img id="dPhoto" alt=""></div>
+  <p class="status" id="dWhen" style="margin:14px 0 0"></p>
+</div></div>
 
 <footer>القائمة محفوظة في حسابك على Google — التعديل من التطبيق على الموبايل، والصفحة دي بتعرض نفس اللي عليه.</footer>
 

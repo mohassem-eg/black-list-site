@@ -172,12 +172,32 @@
   }
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 
+  function openEntry(id) {
+    var e = null;
+    for (var i = 0; i < state.entries.length; i++) if (state.entries[i].id === id) e = state.entries[i];
+    if (!e) return;
+    var rv = ratingOf(e);
+    $('dName').textContent = e.name || '';
+    var meta = '<span class="chip">' + esc(e.category || 'أخرى') + '</span>' +
+      (rv === null ? '<span class="rchip unrated">بدون تقييم</span>' : '<span class="rchip">★ ' + arNum(rv) + '/١٠</span>') +
+      '<span class="chip">' + ((e.list || 'black') === 'white' ? 'القائمة البيضاء' : 'القائمة السوداء') + '</span>' +
+      (e.location ? '<span class="chip">📍 ' + esc(e.location) + '</span>' : '');
+    $('dMeta').innerHTML = meta;
+    $('dReason').textContent = e.reason || '';
+    var w = $('dPhotoWrap');
+    if (e.photo && /^data:image\//.test(e.photo)) { $('dPhoto').src = e.photo; w.classList.remove('hidden'); }
+    else { w.classList.add('hidden'); $('dPhoto').removeAttribute('src'); }
+    $('dWhen').textContent = e.updatedAt ? 'آخر تعديل: ' + fmtWhen(e.updatedAt) : '';
+    $('entrySheet').classList.remove('hidden');
+  }
+  function closeEntry() { $('entrySheet').classList.add('hidden'); }
+
   function entryHtml(e) {
     var rv = ratingOf(e);
     var rchip = rv === null
       ? '<span class="rchip unrated">بدون تقييم</span>'
       : '<span class="rchip">★ ' + arNum(rv) + '/١٠</span>';
-    var h = '<div class="entry"><div class="top"><span class="name">' + esc(e.name) + '</span>' + rchip;
+    var h = '<div class="entry" data-id="' + esc(e.id) + '"><div class="top"><span class="name">' + esc(e.name) + '</span>' + rchip;
     if (e.location) h += '<span class="loc">📍 ' + esc(e.location) + '</span>';
     h += '</div>';
     if (e.reason) h += '<div class="reason">' + esc(e.reason) + '</div>';
@@ -234,6 +254,9 @@
         : 'قائمتك فاضية. أضف عناصر من التطبيق على الموبايل.') + '</div>';
     }
     $('lists').innerHTML = html;
+    Array.prototype.forEach.call($('lists').querySelectorAll('.entry'), function (el) {
+      el.addEventListener('click', function () { openEntry(el.getAttribute('data-id')); });
+    });
     renderChips();
 
     var notes = state.notes.slice().sort(function (a, b) {
@@ -258,6 +281,8 @@
     });
     $('refreshBtn').addEventListener('click', function () { load(); });
     $('q').addEventListener('input', function () { state.q = this.value; render(); });
+    $('dClose').addEventListener('click', closeEntry);
+    $('entrySheet').addEventListener('click', function (e) { if (e.target === $('entrySheet')) closeEntry(); });
 
     auth.onAuthStateChanged(function (u) {
       if (!u) { signedOut(); return; }
