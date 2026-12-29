@@ -245,7 +245,7 @@
     var it = monthItems().filter(function (x) { return x.id === itemId; })[0];
     if (!it) return;
     api().openModal('<h3>اسم تجاري جديد</h3><p class="modal-sub">' + esc(it.ar) + '</p>' +
-      '<div class="field"><label>الاسم التجاري</label><input type="text" id="ml-brand" placeholder="Feroglobin"></div>' +
+      '<div class="field"><label>الاسم التجاري</label><input type="text" id="ml-brand" placeholder="مثال: الاسم التجاري"></div>' +
       '<div class="modal-actions"><button class="btn btn-primary" data-action="ml-save-brand" data-item="' + esc(itemId) + '">حفظ</button>' +
       '<button class="btn btn-outline" data-action="close-modal">إلغاء</button></div>');
     setTimeout(function () { var el = document.getElementById('ml-brand'); if (el) el.focus(); }, 60);
