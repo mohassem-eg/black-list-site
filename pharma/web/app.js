@@ -426,6 +426,57 @@
     refreshDriveBackups();
   };
 
+  /* ---------------- a JSON file in his own hands ----------------
+     The automatic copy lives inside the app's private folder, which no file manager
+     shows. This writes the same JSON to the phone's Downloads folder and offers the
+     share sheet, so he can send it to himself or keep it anywhere. */
+  var pendingExport = null;
+
+  function exportBackupFile() {
+    var json = JSON.stringify(Core.backupPayload(S));
+    var name = 'pharma-invitations-backup-' + stampFile() + '.json';
+    if (Bridge && Bridge.exportBackup) {
+      toast(bi('بنكتب الملف…', 'Writing the file…'));
+      try { Bridge.exportBackup(json, name); return; }
+      catch (e) {
+        showError(bi('مش قادر أكتب الملف على الموبايل', "Couldn't write the file on the phone"), String((e && e.message) || e));
+        return;
+      }
+    }
+    /* the web build: the browser's own download */
+    try {
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+      showOk(bi('الملف اتنزل', 'The file downloaded'), name,
+        bi('هتلاقيه في مجلد التنزيلات بتاع المتصفح.', 'You will find it in the browser downloads.'));
+      render();
+    } catch (e2) {
+      showError(bi('مش قادر أعمل الملف', "Couldn't make the file"), String((e2 && e2.message) || e2));
+    }
+  }
+
+  window.onExportResult = function (raw) {
+    var res = parseBridge(raw, 'export_failed');
+    if (!res.ok) {
+      showError(bi('مش قادر أكتب الملف على الموبايل', "Couldn't write the file on the phone"),
+        driveErrorText(res) || res.code || '');
+      render();
+      return;
+    }
+    pendingExport = { uri: res.uri || '', name: res.name || '', path: res.path || '' };
+    showBanner('ok', bi('الملف اتحفظ على الموبايل', 'The file is saved on the phone'),
+      res.path || res.name || '',
+      bi('هتلاقيه في مجلد Downloads. تقدر تبعته لنفسك من «شارك الملف».',
+        'You will find it in the Downloads folder. Send it to yourself with «Share the file».'));
+    if (ui.err && res.uri) ui.err.action = { action: 'share-export', label: bi('شارك الملف', 'Share the file') };
+    renderBanner();
+    render();
+  };
+
   /** Copies kept on the phone itself: no Google, no server. */
   function localCopies() {
     if (!Bridge || !Bridge.listLocal) return [];
@@ -3576,6 +3627,11 @@
         ? bi('بتتحفظ في حسابك على Google، فتفضل موجودة لو الموبايل ضاع. آخر نسخة: ', 'Saved in your Google account, so it survives a lost phone. Last copy: ') + esc(lastBackupText())
         : bi('لسه مش مربوط بحساب Google — الزرار هيطلب تسجيل الدخول مرة واحدة.',
              'No Google account is connected yet - the button asks you to sign in once.')) + '</div>' +
+      '<button class="btn btn-outline btn-block" style="margin-top:8px" data-action="export-file">' +
+      bi('نزّل نسخة كملف على الموبايل', 'Save a copy as a file on the phone') + '</button>' +
+      '<div class="hint" style="margin:6px 0 12px">' + bi(
+        'بيكتب ملف JSON في مجلد Downloads بتاع الموبايل، ويفتحلك المشاركة عشان تبعته لنفسك. نفس الملف اللي «استرجاع من ملف» بيقراه.',
+        'Writes a JSON file into the phone\'s Downloads folder and opens the share sheet so you can send it to yourself. It is the same file «Restore from a file» reads.') + '</div>' +
       '<button class="btn btn-outline btn-block" data-action="nav" data-view="backups">' + bi('استرجاع من نسخة', 'Restore from a copy') + '</button>' +
       '<div class="hint" style="margin:6px 0 0">' + bi(
         'بيفتحلك نسخ الموبايل ونسخ حسابك، وتختار اللي ترجّعها.',
@@ -3971,6 +4027,16 @@
     if (action === 'edit-invitation') { ui.draft = null; go('invitation/' + el.getAttribute('data-id')); return; }
     if (action === 'same-company-invitation') { seedSameCompany(el.getAttribute('data-id')); return; }
     if (action === 'delete-invitation') { openDeleteModal(el.getAttribute('data-id')); return; }
+    if (action === 'export-file') { exportBackupFile(); return; }
+    if (action === 'share-export') {
+      if (pendingExport && pendingExport.uri && Bridge && Bridge.shareFile) {
+        try { Bridge.shareFile(pendingExport.uri, 'application/json', pendingExport.name); }
+        catch (e) { showError(bi('مش قادر أفتح المشاركة', "Couldn't open the share sheet"), String((e && e.message) || e)); }
+      } else if (pendingExport && pendingExport.path) {
+        toast(bi('الملف هنا: ', 'The file is at: ') + pendingExport.path);
+      }
+      return;
+    }
     if (action === 'dupes-preview') { openDupePreview(); return; }
     if (action === 'dupes-clean') { cleanDupes(); return; }
     if (action === 'confirm-delete') {
