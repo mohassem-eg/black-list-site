@@ -225,7 +225,8 @@
     /* Deleted invitations go up as tombstones: without one the copy on the server
        would come straight back on the next pull. The deleted record itself stays in
        data.trash on the phone, so the older version is still there. */
-    (d.trash || []).forEach(function (t) {
+    var tomb = (d.tombstones && d.tombstones.length ? d.tombstones : (d.trash || []));
+    tomb.forEach(function (t) {
       if (!t || !t.id) return;
       (t.serverIds || []).forEach(function (sid) {
         if (!sid || String(sid) === String(t.id)) return;
@@ -334,6 +335,24 @@
       f(rec.otherProducts || rec.other_products), String(Number(rec.cost) || 0), f(rec.location)].join('|');
   }
 
+  /** A row the phone has already deleted, by id or by content. */
+  function byTombstone(state, row) {
+    var d = (state.data && state.data[state.activeProfileId]) || null;
+    if (!d) return null;
+    var list = (d.tombstones && d.tombstones.length) ? d.tombstones : (d.trash || []);
+    var key = contentKey(row);
+    var hit = null;
+    list.forEach(function (t) {
+      if (!t) return;
+      if (String(t.id) === String(row.id) || (Array.isArray(t.serverIds) && t.serverIds.indexOf(row.id) >= 0)) hit = t;
+    });
+    if (hit) return hit;
+    list.forEach(function (t) {
+      if (!hit && t && contentKey(t) === key) hit = t;
+    });
+    return hit;
+  }
+
   function byContent(state, row) {
     var d = (state.data && state.data[state.activeProfileId]) || null;
     if (!d) return null;
@@ -371,6 +390,17 @@
       var local = byId[row.id];
       var remoteWhen = Date.parse(row.client_updated_at || '') || 0;
       if (!local) {
+        /* A deleted invitation must never come back. The pull runs before the push,
+           so at the moment of a delete the server still holds the row; without this
+           the merge re-creates it and the next push writes it again as new. The
+           tombstone wins, and the row's id is added to it so the next push deletes
+           it on the server too. */
+        var dead = byTombstone(state, row);
+        if (dead) {
+          dead.serverIds = Array.isArray(dead.serverIds) ? dead.serverIds : [];
+          if (dead.serverIds.indexOf(row.id) < 0) dead.serverIds.push(row.id);
+          return;
+        }
         /* The same invitation can reach the server under a second id (a different
            id seed, or a retry after a refused batch). Matching the content and
            skipping the add is what stops one visit turning into three cards. The
@@ -712,6 +742,7 @@
     planPush: planPush,
     dedupeRows: dedupeRows,
     contentKey: contentKey,
+    byTombstone: byTombstone,
     mergeRemote: mergeRemote,
     sync: sync,
     orderUnsynced: function () { return orderUnsynced; }

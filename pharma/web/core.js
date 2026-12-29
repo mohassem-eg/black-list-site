@@ -53,7 +53,7 @@
   }
 
   function emptyUserData() {
-    return { invitations: [], future: [], companies: [], pins: [], settings: {}, trash: [], companyOrder: [] };
+    return { invitations: [], future: [], companies: [], pins: [], settings: {}, trash: [], tombstones: [], companyOrder: [] };
   }
 
   var FUTURE_STATUS = { pending: 'pending', delivered: 'delivered', missed: 'missed' };
@@ -346,6 +346,22 @@
       copy.deletedAt = new Date().toISOString();
       data.trash.unshift(copy);
       if (data.trash.length > 20) data.trash.length = 20;
+      /* The tombstone list is what stops a deleted invitation coming back: the
+         deleted list above is trimmed to 20 for the screen, and a trimmed tombstone
+         means the next pull re-creates the row. This list is longer and is what the
+         sync reads. */
+      data.tombstones = Array.isArray(data.tombstones) ? data.tombstones : [];
+      if (!data.tombstones.some(function (t) { return t && t.id === removed.id; })) {
+        data.tombstones.unshift({
+          id: removed.id,
+          company: removed.company || '', date: removed.date || '',
+          mainProduct: removed.mainProduct || '', otherProducts: removed.otherProducts || '',
+          cost: Number(removed.cost) || 0, location: removed.location || '',
+          serverIds: Array.isArray(removed.serverIds) ? removed.serverIds : [],
+          deletedAt: copy.deletedAt
+        });
+      }
+      if (data.tombstones.length > 500) data.tombstones.length = 500;
     }
     return before !== data.invitations.length;
   }

@@ -300,7 +300,12 @@
   function driveErrorText(res) {
     var code = (res && res.code) ? String(res.code) : '';
     var msg = (res && res.message) ? String(res.message) : '';
-    if (code === 'signed_out') return bi('جلسة جوجل انتهت — اضغط تسجيل الدخول بجوجل تاني.', 'The Google session ended - sign in with Google again.');
+    if (code === 'signed_out' || /\b401\b|Invalid Credentials|invalid authentication credentials|authError/i.test(msg)) {
+      /* the app renewed the token once by itself; if it still lands here the session
+         really is gone and only he can restore it */
+      return bi('جلسة جوجل انتهت. اضغط «تسجيل الدخول بجوجل» في الإعدادات، وبعدها احفظ النسخة تاني. بياناتك على الموبايل زي ما هي.',
+        'The Google session ended. Press «Sign in with Google» in Settings, then save the copy again. What is on the phone is untouched.');
+    }
     if (code === 'unavailable') return bi('تسجيل الدخول بجوجل مش متاح في النسخة دي.', 'Google sign-in is not available in this build.');
     return (code ? code + (msg ? ': ' : '') : '') + msg;
   }
@@ -1275,6 +1280,7 @@
       '  <div class="inv-actions">' +
       '    <button data-action="edit-invitation" data-id="' + esc(inv.id) + '">تعديل</button>' +
       '    <button class="del" data-action="delete-invitation" data-id="' + esc(inv.id) + '">حذف</button>' +
+      '    <button class="add" data-action="add-invitation-for" data-name="' + esc(inv.company || Core.groupLabel(inv) || '') + '">' + bi('إضافة دعوة', 'Add an invitation') + '</button>' +
       '  </div>' +
       '</div>';
   }
@@ -1629,7 +1635,7 @@
       var blocks = mine.map(function (inv) { return companyInvBlock(inv); }).join('');
       var upOff = idx === 0, downOff = idx === names.length - 1;
       return '<div class="card card-tight company-card">' +
-        '<div class="company-card-head" data-action="open-company" data-name="' + esc(n) + '">' +
+        '<div class="company-card-head" role="button" tabindex="0" data-action="open-company" data-name="' + esc(n) + '">' +
         '<div class="company-move">' +
         '<button class="move-btn" type="button"' + (upOff ? ' disabled aria-disabled="true"' : ' data-action="company-up"') +
         ' data-name="' + esc(n) + '" aria-label="' + bi('طلّع الشركة فوق', 'Move this company up') + '" title="' + bi('فوق', 'Up') + '">' +
@@ -1638,7 +1644,10 @@
         ' data-name="' + esc(n) + '" aria-label="' + bi('نزّل الشركة تحت', 'Move this company down') + '" title="' + bi('تحت', 'Down') + '">' +
         '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>' +
         '</div>' +
-        '<div class="company-left"><div class="company-name" dir="auto">' + esc(n) + '</div>' +
+        /* the name is its own tap target as well as the header, so a tap on the name
+           opens the company page on a phone even if the header's own hit area is
+           covered by the move arrows */
+        '<div class="company-left"><div class="company-name" role="button" tabindex="0" data-action="open-company" data-name="' + esc(n) + '" dir="auto">' + esc(n) + '</div>' +
         '<div class="company-products" dir="auto">' + esc(products || 'بدون منتجات مسجّلة') + '</div></div>' +
         '<div class="company-nums"><div class="company-count">' + s.count + '</div>' +
         '<div class="company-cost">' + money(s.totalCost) + '</div></div></div>' +
@@ -1740,7 +1749,10 @@
       '  <div class="month-note">التثبيت بيدخل المنتج في قائمة مراجعة الشهر اللي تختاره في الصفحة الرئيسية.</div></div>' +
       '</section>' +
       '<section class="section">' +
-      '  <div class="section-head"><div class="section-title">دعوات الشركة</div></div>' +
+      '  <div class="section-head"><div class="section-title">دعوات الشركة</div>' +
+      '<span class="result-count">' + invs.length + ' ' + bi('دعوة', plural(invs.length, '', '', 'invitation', 'invitations')) + '</span></div>' +
+      '<button class="btn btn-primary btn-block" style="margin-bottom:10px" data-action="add-invitation-for" data-name="' + esc(name) + '">' +
+      bi('+ إضافة دعوة من ' + name, '+ Add an invitation from ' + name) + '</button>' +
       (invs.length ? invs.map(invCard).join('') : '<div class="empty"><p>مفيش دعوات لهذه الشركة</p></div>') +
       '</section>';
   }
@@ -2689,6 +2701,14 @@
       label = bi('أوف لاين', 'Offline');
       cls = 'chip-offline';
       sub = bi('بتتحفظ على الموبايل، وهتترفع لما النت يرجع', 'Saved on the phone, uploads when the connection is back');
+    } else if (lastDriveError()) {
+      /* the last real outcome wins, and it is said once: a failed copy to his account
+         must not sit next to a «متزامن» badge as if both were true */
+      label = bi('آخر نسخة على حسابك فشلت', 'The last copy to your account failed');
+      cls = 'chip-pending';
+      sub = isDirty()
+        ? bi('وفي تعديلات مستنية كمان — بياناتك على الموبايل زي ما هي', 'Changes are waiting too - what is on the phone is untouched')
+        : bi('بياناتك على الموبايل زي ما هي', 'What is on the phone is untouched');
     } else if (isDirty()) {
       label = bi('فيه تعديلات مستنية', 'Changes waiting');
       cls = 'chip-pending';
@@ -2868,6 +2888,7 @@
     } else if (u.state === 'new') {
       body = '<div class="sync-note" style="margin-bottom:8px">' + bi('فيه إصدار جديد: ' + esc(u.info.versionName) + ' (رقم ' + u.info.versionCode + ').',
         'A newer version is available: ' + esc(u.info.versionName) + ' (build ' + u.info.versionCode + ').') +
+
         (u.info.notes ? '<div class="setting-sub" dir="auto">' + esc(u.info.notes) + '</div>' : '') + '</div>' +
         '<button class="btn btn-primary btn-block" data-action="download-update">' + bi('نزّل وثبّت', 'Download and install') + '</button>';
     } else if (u.state === 'downloading') {
@@ -2878,6 +2899,7 @@
         'Downloaded (' + esc(u.got) + '). If the installer did not open, open it from the notification.') + '</div>';
     } else if (u.state === 'error') {
       body = '<div class="sync-note" style="margin-bottom:8px">' + bi('مش قادر أكمل التحديث دلوقتي.', "Couldn't finish the update just now.") +
+        (u.blocked ? '<div class="setting-sub">' + esc(u.blocked) + '</div>' : '') +
         '<div class="sync-raw" dir="ltr">' + esc(u.error) + '</div></div>';
     }
     if (u.state !== 'downloading') {
@@ -2885,6 +2907,31 @@
         bi(u.state === 'idle' ? 'شوف فيه تحديث' : 'جرّب تاني', u.state === 'idle' ? 'Check for an update' : 'Try again') + '</button>';
     }
     return head + body + '</div>';
+  }
+
+  /* ---------------- which build is this, and which update may it take ----------------
+     The personal build takes its update from his own Google Drive; the public build
+     takes it from the published feed. A manifest that names a different channel or a
+     different package is refused outright, so the two can never cross over. */
+  /* The feed carries one entry per build variant, keyed by package. The app takes
+     only its own entry, so a personal install and a public install update from the
+     same place and can never be handed each other's APK. */
+  function pickVariant(info) {
+    if (!info) return null;
+    var pkg = (Bridge && Bridge.packageName) ? String(Bridge.packageName() || '') : '';
+    var v = info.variants || null;
+    if (v && pkg && v[pkg]) return v[pkg];
+    if (v && pkg) return { wrong: 'no entry for ' + pkg };
+    return info;                      /* an older feed: one build, as before */
+  }
+
+  function updateChannelProblem(info) {
+    if (!info) return 'no version in the feed';
+    var pkg = (Bridge && Bridge.packageName) ? String(Bridge.packageName() || '') : '';
+    if (info.wrong) return info.wrong;
+    if (info.package && pkg && String(info.package) !== pkg) return 'wrong_package: ' + info.package;
+    if (!info.url) return 'no url';
+    return '';
   }
 
   function checkUpdate() {
@@ -2896,6 +2943,7 @@
       u.state = 'error'; u.error = bi('مفيش نت دلوقتي', 'No connection right now'); render(); return;
     }
     u.state = 'checking'; u.error = ''; render();
+    u.source = 'site';
     try { Bridge.checkUpdate(UPDATE_URL); }
     catch (e) { u.state = 'error'; u.error = String(e && e.message || e); render(); }
   }
@@ -2914,12 +2962,25 @@
     var u = updateState();
     var info = null;
     try { info = JSON.parse(String(raw || '')); } catch (e) { info = null; }
-    if (!info || info.ok === false || !info.versionCode) {
+    /* a feed may carry one build or one entry per variant: either is readable */
+    if (!info || info.ok === false || (!info.versionCode && !info.variants)) {
       u.state = 'error';
       u.error = (info && (info.message || info.code)) ? String(info.message || info.code) : String(raw || '').slice(0, 200);
       render(); return;
     }
-    u.info = info;
+    var mine = pickVariant(info);
+    var problem = updateChannelProblem(mine);
+    if (problem) {
+      /* the feed has no build for this app, or names another package: never offer it */
+      u.state = 'error';
+      u.error = problem;
+      u.blocked = bi('الإصدار اللي على الموقع مش لنفس التطبيق — مش هينفع يتثبّت هنا.',
+        'The build on the site is not for this app, so it will not be offered here.');
+      render();
+      return;
+    }
+    u.info = mine;
+    u.blocked = '';
     var inst = installedVersion();
     u.state = (Number(info.versionCode) > Number(inst.code)) ? 'new' : 'latest';
     render();
@@ -3056,7 +3117,20 @@
      there (never removing anything), writes the whole thing to Firebase, reads it
      back, and only switches the app over when every table's count matches. */
   function firebaseBlock() {
-    if (!fbReady() || engine() === 'firebase') return '';
+    if (!fbReady()) return '';
+    /* once the app is on Firebase the move card is gone, but the one-time reset of
+       the invitations stays reachable here */
+    if (engine() === 'firebase') {
+      return '<div class="fb-block">' +
+        '<div class="setting-title" style="margin-bottom:4px">' + bi('تنظيف دعوات الأدوية من السيرفر', 'Clear the Pharma invitations from the account') + '</div>' +
+        '<div class="setting-sub" style="margin-bottom:10px">' + bi(
+          'بيحفظ نسخة من اللي على حسابك في Downloads الأول، وبعدين يمسح قسم الدعوات بس ويرفع اللي على الموبايل.',
+          'Saves a copy of what is on your account into Downloads first, then clears only the invitations and uploads what the phone holds.') + '</div>' +
+        '<button class="btn btn-outline btn-block" data-action="reset-cloud"' + (ui.migrating ? ' disabled' : '') + '>' +
+        bi('تنظيف دعوات الأدوية من السيرفر', 'Clear the Pharma invitations from the account') + '</button>' +
+        (ui.migrating ? '<div class="sync-note">' + esc(ui.migrationNote || '') + '</div>' : '') +
+        '</div>';
+    }
     var f = fbSession();
     var head = '<div class="fb-block"><div class="setting-title" style="margin-bottom:4px">' +
       bi('النقل إلى Firebase', 'Move to Firebase') + '</div>' +
@@ -3086,6 +3160,8 @@
       (ui.migrating ? '<div class="sync-note">' + esc(ui.migrationNote || '') + '</div>' : '') +
       '<button class="btn btn-primary btn-block" style="margin-top:10px" data-action="fb-migrate"' +
       (ui.migrating ? ' disabled' : '') + '>' + bi('زامن بياناتي مع Firebase', 'Sync my data with Firebase') + '</button>' +
+      '<button class="btn btn-outline btn-block" style="margin-top:8px" data-action="reset-cloud"' +
+      (ui.migrating ? ' disabled' : '') + '>' + bi('تنظيف دعوات الأدوية من السيرفر', 'Clear the Pharma invitations from the account') + '</button>' +
       '<div class="hint">' + bi('الأول بيقرا اللي على السيرفر: لو السيرفر فيه بياناتك هيقولك الأرقام وينزّلها على الموبايل، ولو الموبايل فيه أكتر بيرفع اللي عليه ويقراه تاني صف صف قبل ما يحوّل التطبيق — ومش بيحوّل لو فيه صف ما وصلش.',
         'It reads the account first: if the account holds your data it names the numbers and brings it down; if the phone holds more it writes it up, reads it back row by row and only then switches the app - and it will not switch if a row did not arrive.') + '</div>' +
       '</div>';
@@ -3209,6 +3285,131 @@
       var raw = (e && e.message) ? e.message : String(e);
       showError(bi('مش قادر أقرأ اللي على السيرفر', "Couldn't read the account"), raw,
         bi('بياناتك على الموبايل زي ما هي. جرّب تاني.', 'What is on the phone is untouched. Try again.'));
+      render();
+    });
+  }
+
+  /* ---------------- one-time reset of the Pharma invitations ----------------
+     He asked for the invitations stored on the account to be cleared so the phone
+     becomes the source of truth. It saves the account's rows to a file on the
+     phone first, deletes only the invitations collection, then writes what the
+     phone holds, and reads it back to prove the result. */
+  function openResetPreview() {
+    var sy = syncState();
+    if (engine() !== 'firebase' || !sy.accessToken || !sy.userId) {
+      showError(bi('التطبيق لسه على السيرفر القديم', 'The app is not on the new server yet'),
+        'engine: ' + engine() + ', signed in: ' + (sy.accessToken ? 'yes' : 'no'));
+      return;
+    }
+    ui.migrating = true;
+    ui.migrationNote = bi('بقرأ اللي على السيرفر…', 'Reading what is on the account…');
+    render();
+    sbToken().then(function (t) {
+      if (!t) throw new Error('signed_out');
+      return window.FB.pullAll(sy.userId, t).then(function (remote) {
+        ui.migrating = false;
+        ui.migrationNote = '';
+        var server = serverCounts(remote);
+        var phone = phoneCounts();
+        window.__resetRemote = remote;
+        openModal('<h3>' + bi('تنظيف دعوات الأدوية من السيرفر', 'Clear the Pharma invitations from the account') + '</h3>' +
+          '<p class="modal-sub">' + bi('على حسابك: ' + countsPhrase(server) + '. على الموبايل: ' + countsPhrase(phone) + '.',
+            'On your account: ' + countsPhrase(server) + '. On the phone: ' + countsPhrase(phone) + '.') + '</p>' +
+          '<div class="hint" style="margin-bottom:10px">' + bi(
+            'هيتشال من حسابك قسم الدعوات بس — المنتجات والشركات والباقي زي ما هو، وباقي التطبيقات مش هتتلمس. وقبل أي مسح، التطبيق بيحفظ نسخة من اللي على السيرفر في مجلد Downloads على الموبايل.',
+            'Only the invitations on your account are cleared - products, companies and the rest stay, and the other apps are not touched. Before anything is removed the app saves a copy of what is on the account into the Downloads folder.') + '</div>' +
+          '<div class="modal-actions">' +
+          '<button class="btn btn-primary" style="background:var(--red);border-color:var(--red)" data-action="reset-cloud-do">' +
+          bi('امسح وارفع اللي على الموبايل', 'Clear and upload what is on the phone') + '</button>' +
+          '<button class="btn btn-outline" data-action="close-modal">إلغاء</button></div>');
+        render();
+      });
+    }).catch(function (e) {
+      ui.migrating = false;
+      ui.migrationNote = '';
+      showError(bi('مش قادر أقرأ اللي على السيرفر', "Couldn't read the account"), String((e && e.message) || e));
+      render();
+    });
+  }
+
+  function doResetCloud() {
+    var sy = syncState();
+    var remote = window.__resetRemote || {};
+    closeModal();
+    ui.migrating = true;
+    ui.migrationNote = bi('بحفظ نسخة من السيرفر الأول…', 'Saving a copy of the account first…');
+    render();
+    /* 1. the copy that makes this reversible, on the phone, before anything goes */
+    var stamp = stampFile();
+    var backup = {
+      kind: 'pharma-remote-before-reset',
+      at: new Date().toISOString(),
+      userId: sy.userId,
+      email: sy.email,
+      counts: serverCounts(remote),
+      collections: remote
+    };
+    var savedName = '';
+    if (Bridge && Bridge.exportBackup) {
+      try { Bridge.exportBackup(JSON.stringify(backup), 'pharma-remote-before-reset-' + stamp + '.json'); } catch (e) { }
+      savedName = 'pharma-remote-before-reset-' + stamp + '.json';
+    }
+    var token = '';
+    var deleted = 0;
+    sbToken().then(function (t) {
+      if (!t) throw new Error('signed_out');
+      token = t;
+      /* 2. the invitations collection only */
+      var ids = ((remote && remote.invitations) || []).map(function (r) { return r && r.id; }).filter(Boolean);
+      ui.migrationNote = bi('بمسح الدعوات من السيرفر…', 'Clearing the invitations on the account…');
+      render();
+      return window.FB.deleteDocs(sy.userId, 'invitations', ids, t).then(function (n) { deleted = n; });
+    }).then(function () {
+      /* 3. the phone's rows, as they are right now */
+      ui.migrationNote = bi('برفع اللي على الموبايل…', 'Uploading what is on the phone…');
+      render();
+      var rows = window.SB.planPush(S, { uid: sy.userId });
+      return window.FB.pushRows(sy.userId, rows, token).then(function () { return rows; });
+    }).then(function (rows) {
+      ui.migrationNote = bi('بتأكد إن كل حاجة وصلت…', 'Checking that everything arrived…');
+      render();
+      return window.FB.pullAll(sy.userId, token).then(function (after) {
+        var got = serverCounts(after);
+        var want = {};
+        window.FB.collections.forEach(function (c) { want[c] = (rows[c] || []).length; });
+        /* the reset is about the invitations: those must match exactly. The other
+           collections are reported, never judged, because the account may hold rows
+           from before that the phone never had. */
+        var ok = (got.invitations || 0) === (want.invitations || 0);
+        var others = window.FB.collections.filter(function (c) { return c !== 'invitations' && (got[c] || 0) !== (want[c] || 0); });
+        ui.migrating = false;
+        ui.migrationNote = '';
+        sy.lastSyncAt = new Date().toISOString();
+        sy.lastError = null;
+        Store.save();
+        clearError();
+        render();
+        if (ok) {
+          showOk(bi('دعوات الأدوية على السيرفر بقت زي الموبايل', 'The Pharma invitations now match the phone'),
+            bi('اتشال ' + deleted + ' دعوة قديمة، واترفعت ' + (want.invitations || 0) + ' دعوة. ' +
+               (others.length ? 'وفي أقسام تانية على السيرفر مش على الموبايل: ' + countsPhrase(got) + '. ' : '') +
+               (savedName ? 'نسخة السيرفر قبل المسح: ' + savedName : ''),
+              deleted + ' old rows cleared, ' + (want.invitations || 0) + ' uploaded.'));
+          render();
+        } else {
+          showError(bi('السيرفر مش مطابق للموبايل', 'The account does not match the phone'),
+            'want ' + countsPhrase(want) + ' | got ' + countsPhrase(got),
+            bi('نسخة السيرفر قبل المسح محفوظة في Downloads. جرّب «زامن بياناتي مع Firebase» تاني.',
+              'The copy from before the reset is in Downloads. Try the sync again.'));
+          render();
+        }
+      });
+    }).catch(function (e) {
+      ui.migrating = false;
+      ui.migrationNote = '';
+      showError(bi('التنظيف وقف', 'The reset stopped'), String((e && e.message) || e),
+        bi('لو حصل مسح، نسخة السيرفر قبل المسح محفوظة في Downloads. جرّب تاني.',
+          'If anything was cleared, the copy from before is in Downloads. Try again.'));
       render();
     });
   }
@@ -4023,10 +4224,21 @@
     }
     if (action === 'go-settings') { nav('settings'); return; }
     if (action === 'new-invitation') { ui.draft = null; go('invitation/new'); return; }
+    if (action === 'add-invitation-for') {
+      /* the ordinary invitation form, opened with that company already filled in */
+      var forName = el.getAttribute('data-name') || '';
+      var draft = newDraft();
+      draft.company = forName;
+      ui.draft = draft;
+      go('invitation/new');
+      return;
+    }
     if (action === 'open-invitation') { go('view/' + el.getAttribute('data-id')); return; }
     if (action === 'edit-invitation') { ui.draft = null; go('invitation/' + el.getAttribute('data-id')); return; }
     if (action === 'same-company-invitation') { seedSameCompany(el.getAttribute('data-id')); return; }
     if (action === 'delete-invitation') { openDeleteModal(el.getAttribute('data-id')); return; }
+    if (action === 'reset-cloud') { openResetPreview(); return; }
+    if (action === 'reset-cloud-do') { doResetCloud(); return; }
     if (action === 'export-file') { exportBackupFile(); return; }
     if (action === 'share-export') {
       if (pendingExport && pendingExport.uri && Bridge && Bridge.shareFile) {

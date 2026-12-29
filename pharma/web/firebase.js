@@ -211,6 +211,28 @@
     });
   }
 
+  /** Deletes documents by id, 400 per commit. Used only by the one-time reset,
+      and only ever on the collection it is given. */
+  function deleteDocs(uid, collection, ids, token) {
+    var list = (ids || []).filter(Boolean);
+    if (!list.length) return Promise.resolve(0);
+    var writes = list.map(function (id) {
+      return { delete: 'projects/' + CFG.projectId + '/databases/(default)/documents/' + docPath(uid, collection, String(id)) };
+    });
+    var sent = 0;
+    var chain = Promise.resolve();
+    for (var i = 0; i < writes.length; i += 400) {
+      (function (chunk) {
+        chain = chain.then(function () {
+          return postJson(firestore(':commit'), { writes: chunk }, token).then(function () {
+            sent += chunk.length;
+          });
+        });
+      })(writes.slice(i, i + 400));
+    }
+    return chain.then(function () { return sent; });
+  }
+
   /* the user the current write belongs to, set by the caller before setDoc */
   var currentUid = '';
   function uidOfDoc() { return currentUid; }
@@ -230,6 +252,7 @@
     sessionFrom: sessionFrom,
     pullAll: pullAll,
     pushRows: pushRows,
+    deleteDocs: deleteDocs,
     sync: sync,
     collections: COLLECTIONS,
     docPath: docPath

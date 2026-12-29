@@ -654,3 +654,6 @@ body[data-lang="en"] .brand-mark{display:none}
 /* the highlight cards: full width each, and the body is allowed to shrink */
 .hl-body { min-width: 0; flex: 1 1 auto; }
 .highlight .h-value { word-break: normal; }
+
+/* the blue action in an invitation row: another invitation from the same company */
+.inv-actions .add{color:#1d4ed8;background:#e8efff}
