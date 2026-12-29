@@ -1,8 +1,8 @@
 {
-  "versionCode": 46,
-  "versionName": "1.45",
-  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.45.apk",
-  "fileName": "Pharma-Invitations-1.45.apk",
-  "sizeBytes": 2402238,
-  "notes": "تسجيل الدرايف بقى يفتح شاشة جوجل بنفسه ويكمّل النسخة لوحده، وكل فشل بيظهر بالعربي. والنسخة على الموبايل بقت تلقائية: بتتحفظ لوحدها مع كل تعديل، ومفيش زرار ليها."
+  "versionCode": 47,
+  "versionName": "1.45.1",
+  "url": "https://mohassem-eg.github.io/black-list-site/pharma/apk/Pharma-Invitations-1.45.1.apk",
+  "fileName": "Pharma-Invitations-1.45.1.apk",
+  "sizeBytes": 2402670,
+  "notes": "نسخة التحقق: الأسماء الطويلة والأرقام الكبيرة مبقيتش تطلع بره الشاشة، والضغط مرتين على «حفظ» مش بيعمل دعوتين، والاسترجاع والتطبيق نصّه مفتوح مبقى بيكسر الشاشة. وتسجيل الدرايف بيفتح شاشة جوجل بنفسه، والنسخة على الموبايل تلقائية."
 }
