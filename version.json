@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 53,
-    "versionName": "1.52",
+    "versionCode": 56,
+    "versionName": "1.55",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.52.apk",
-    "note": "نسخة 1.52: التطبيق بيفتح على قائمتك من غير أي تسجيل دخول (البريد مرة واحدة بس واختياري)، شاشة تعديل العنصر بقت شيت فوق القائمة وزرار الحفظ ظاهر، «تعديل» بقى بيفتح المحرر بدل ما الصفحة تنط لفوق، ومنتجات المحل بقت في الكارت. النسخة المنشورة مفيهاش أي بيانات."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.55.apk",
+    "note": "نسخة 1.55: الأرقام اللي فوق بقت أزرار بتنقلك للقائمة، وبتحسب اللي القائمة بتعرضه بالظبط. المحل بيفضل في قائمته، ومنتجاته بتتحسب في قايمتها لوحدها — منتج أبيض جوه محل أسود بيزود الأبيض وبيظهر في القائمة البيضاء. وشاشة إضافة عنصر بقت بتسأل العنصر في أنهي قائمة."
   },
   "public": {
-    "versionCode": 53,
-    "versionName": "1.52",
+    "versionCode": 56,
+    "versionName": "1.55",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.52.apk",
-    "note": "نسخة 1.52: التطبيق بيفتح على القائمة من غير تسجيل دخول، شاشة التعديل بقت شيت فوق القائمة وزرار الحفظ ظاهر، ومنتجات المحل بقت في الكارت."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.55.apk",
+    "note": "نسخة 1.55: الأرقام اللي فوق بقت أزرار للتبديل بين القايمتين، والمحل بيفضل في قائمته ومنتجاته بتتحسب في قايمتها، وشاشة الإضافة بتسأل القائمة."
   }
 }
