@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 57,
-    "versionName": "1.56",
+    "versionCode": 58,
+    "versionName": "1.57",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.56.apk",
-    "note": "نسخة 1.56: زرار «حفظ» بقى فوق شريط الموبايل السفلي مش تحته، والحفظ بيقول بالعربي العنصر اتحفظ في أنهي قائمة وفي أنهي محل، والقائمة والأرقام اللي فوق بقوا من نفس المصدر فمش يقدروا يختلفوا، وشاشة الإضافة بتسأل العنصر في أنهي قائمة من الأول."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.57.apk",
+    "note": "نسخة 1.57: أزرار الأرقام فوق بقت صغيرة وبنتقل بكل واحد للقائمة اللي بيعدها، وتبويب جديد «المشاركة وتصدير البيانات» فيه تصدير PDF وتصدير Word ومشاركة بياناتك (Google Keep) وصور العناصر."
   },
   "public": {
-    "versionCode": 57,
-    "versionName": "1.56",
+    "versionCode": 58,
+    "versionName": "1.57",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.56.apk",
-    "note": "نسخة 1.56: زرار الحفظ فوق شريط الموبايل، والحفظ بيأكد بالعربي القائمة والمحل، والأرقام اللي فوق من نفس مصدر القايمة، وشاشة الإضافة بتسأل القائمة."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.57.apk",
+    "note": "نسخة 1.57: أزرار الأرقام فوق بقت صغيرة وبنتقل بكل واحد للقائمة اللي بيعدها، وتبويب جديد «المشاركة وتصدير البيانات» فيه تصدير PDF وتصدير Word ومشاركة بياناتك (Google Keep) وصور العناصر."
   }
 }
