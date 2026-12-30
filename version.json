@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 58,
-    "versionName": "1.57",
+    "versionCode": 68,
+    "versionName": "1.67",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.57.apk",
-    "note": "نسخة 1.57: أزرار الأرقام فوق بقت صغيرة وبنتقل بكل واحد للقائمة اللي بيعدها، وتبويب جديد «المشاركة وتصدير البيانات» فيه تصدير PDF وتصدير Word ومشاركة بياناتك (Google Keep) وصور العناصر."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.67.apk",
+    "note": "نسخة 1.67: قاعدة البيانات بقت بتفتح على أي إصدار أحدث ومش هتقفل تاني، والسبب بقى اختياري — الاسم بس هو المطلوب، وملاحظاتك بقت تتضاف وتتعدل وتتمسح من التطبيق، والمحل بيظهر في القائمتين لو فيه منتج من التانية، وحساب Google Drive بيفضل مربوط بعد ما تقفل التطبيق وتفتحه، والاستعادة من نسخة قديمة مش بتكتب على حاجة أحدث عندك."
   },
   "public": {
-    "versionCode": 58,
-    "versionName": "1.57",
+    "versionCode": 68,
+    "versionName": "1.67",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.57.apk",
-    "note": "نسخة 1.57: أزرار الأرقام فوق بقت صغيرة وبنتقل بكل واحد للقائمة اللي بيعدها، وتبويب جديد «المشاركة وتصدير البيانات» فيه تصدير PDF وتصدير Word ومشاركة بياناتك (Google Keep) وصور العناصر."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.67.apk",
+    "note": "نسخة 1.67: قاعدة البيانات بقت بتفتح على أي إصدار أحدث ومش هتقفل تاني، والسبب بقى اختياري — الاسم بس هو المطلوب، وملاحظاتك بقت تتضاف وتتعدل وتتمسح من التطبيق، والمحل بيظهر في القائمتين لو فيه منتج من التانية، وحساب Google Drive بيفضل مربوط بعد ما تقفل التطبيق وتفتحه، والاستعادة من نسخة قديمة مش بتكتب على حاجة أحدث عندك."
   }
 }
