@@ -1,16 +1,16 @@
 {
   "personal": {
-    "versionCode": 56,
-    "versionName": "1.55",
+    "versionCode": 57,
+    "versionName": "1.56",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.55.apk",
-    "note": "نسخة 1.55: الأرقام اللي فوق بقت أزرار بتنقلك للقائمة، وبتحسب اللي القائمة بتعرضه بالظبط. المحل بيفضل في قائمته، ومنتجاته بتتحسب في قايمتها لوحدها — منتج أبيض جوه محل أسود بيزود الأبيض وبيظهر في القائمة البيضاء. وشاشة إضافة عنصر بقت بتسأل العنصر في أنهي قائمة."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Personal-Black-List-1.56.apk",
+    "note": "نسخة 1.56: زرار «حفظ» بقى فوق شريط الموبايل السفلي مش تحته، والحفظ بيقول بالعربي العنصر اتحفظ في أنهي قائمة وفي أنهي محل، والقائمة والأرقام اللي فوق بقوا من نفس المصدر فمش يقدروا يختلفوا، وشاشة الإضافة بتسأل العنصر في أنهي قائمة من الأول."
   },
   "public": {
-    "versionCode": 56,
-    "versionName": "1.55",
+    "versionCode": 57,
+    "versionName": "1.56",
     "mode": "download",
-    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.55.apk",
-    "note": "نسخة 1.55: الأرقام اللي فوق بقت أزرار للتبديل بين القايمتين، والمحل بيفضل في قائمته ومنتجاته بتتحسب في قايمتها، وشاشة الإضافة بتسأل القائمة."
+    "apkUrl": "https://mohassem-eg.github.io/black-list-site/apk/Public-Black-List-1.56.apk",
+    "note": "نسخة 1.56: زرار الحفظ فوق شريط الموبايل، والحفظ بيأكد بالعربي القائمة والمحل، والأرقام اللي فوق من نفس مصدر القايمة، وشاشة الإضافة بتسأل القائمة."
   }
 }
